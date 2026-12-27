@@ -25,7 +25,22 @@ if ($DryRun) {
 
 Push-Location (Join-Path $root "core")
 try {
+    & go mod tidy
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & go build -o $osmPath ./osm
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+} finally {
+    Pop-Location
+}
+
+& npm install --prefix (Join-Path $root "shell")
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& npm install --prefix (Join-Path $root "packages\uisdk")
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+Push-Location (Join-Path $root "packages\uisdk")
+try {
+    & npm run build
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 } finally {
     Pop-Location

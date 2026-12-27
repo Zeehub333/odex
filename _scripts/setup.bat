@@ -20,6 +20,8 @@ if errorlevel 1 exit /b %errorlevel%
 if not exist ".rex" mkdir ".rex"
 go -C core mod tidy
 call npm install --prefix shell
+call npm install --prefix packages\uisdk
+call npm run build --prefix packages\uisdk
 set "OSM_BIN_DIR=%LOCALAPPDATA%\odex\bin"
 if not exist "%OSM_BIN_DIR%" mkdir "%OSM_BIN_DIR%"
 go -C core build -o "%OSM_BIN_DIR%\osm.exe" ./osm

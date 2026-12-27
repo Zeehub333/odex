@@ -26,6 +26,8 @@ cd "$ROOT_DIR"
 mkdir -p "$ROOT_DIR/.rex"
 (cd "$ROOT_DIR/core" && go mod tidy)
 npm install --prefix "$ROOT_DIR/shell"
+npm install --prefix "$ROOT_DIR/packages/uisdk"
+npm run build --prefix "$ROOT_DIR/packages/uisdk"
 
 BIN_DIR=${OSM_BIN_DIR:-"$HOME/.local/bin"}
 mkdir -p "$BIN_DIR"

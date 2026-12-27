@@ -25,3 +25,11 @@
 
 المستودع الافتراضي:
 `https://github.com/Zeehub333/odex.git`
+
+# Setup
+- Windows: `_scripts\setup.bat`
+- Windows PowerShell: `powershell -ExecutionPolicy Bypass -File _scripts\setup.ps1`
+- Linux / macOS: `_scripts/setup.sh`
+
+يتحقق الإعداد أولاً من `go` و`node` و`npm`. إذا غاب أحدها، يحاول Setup تثبيته عبر
+Winget على Windows أو مدير الحزم المناسب على Linux/macOS.
