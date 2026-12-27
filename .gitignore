@@ -1,0 +1,28 @@
+# Dependencies
+**/node_modules/
+
+# Build output
+shell/dist/
+**/*.tsbuildinfo
+
+# Runtime state and logs
+.rex/
+.rex
+**/*.log
+
+# Local databases and generated seed data
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+
+# Environment and credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Editor and OS artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

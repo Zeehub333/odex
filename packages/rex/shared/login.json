@@ -1,0 +1,40 @@
+{
+  "id": "login",
+  "titleAr": "تسجيل الدخول",
+  "subtitleAr": "أدخل بيانات حسابك للمتابعة",
+  "fields": [
+    {
+      "name": "username",
+      "kind": "TextInput",
+      "labelAr": "اسم المستخدم",
+      "required": true,
+      "dir": "ltr"
+    },
+    {
+      "name": "password",
+      "kind": "PasswordInput",
+      "labelAr": "كلمة المرور",
+      "required": true,
+      "dir": "ltr"
+    }
+  ],
+  "actions": [
+    {
+      "id": "submit",
+      "kind": "PrimaryButton",
+      "labelAr": "تسجيل الدخول"
+    },
+    {
+      "id": "forgot-password",
+      "kind": "SecondaryButton",
+      "labelAr": "نسيت كلمة المرور"
+    }
+  ],
+  "layout": {
+    "mode": "absolute",
+    "anchor": "center",
+    "surface": "auth-card",
+    "spacing": "space.lg",
+    "radius": "radius.lg"
+  }
+}

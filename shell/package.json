@@ -1,0 +1,13 @@
+{
+  "name": "@rex/shell",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "osm": "tsx osm/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3"
+  }
+}

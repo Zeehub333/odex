@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إعدادات الكور - REX</title>
+  <link rel="stylesheet" href="/uisdk/components.css?v=20261227-1420">
+  <script src="/uisdk/runtime/entity-form.js?v=20261227-1420"></script>
+</head>
+<body class="uisdk-rtl uisdk-page-bg">
+<uisdk-layout-shell dir="rtl" persist-key="odex.core-settings.layout" header-height="72" sidebar-width="280" sidebar-collapsed="false" status-height="32">
+  <header class="uisdk-layout-header uisdk-top-app-bar uisdk-sticky-header">
+    <h1 class="uisdk-typography" data-i18n="Core Settings">إعدادات الكور</h1>
+    <div class="uisdk-filter-toolbar">
+      <uisdk-button id="toggleCoreSidebar" kind="secondary" button-type="button" label="القائمة"></uisdk-button>
+      <uisdk-button id="backCore" kind="secondary" button-type="button" label="الخلف"></uisdk-button>
+    </div>
+  </header>
+  <aside class="uisdk-layout-sidebar">
+    <nav class="uisdk-scroll uisdk-sidebar-nav">
+      <button type="button" class="uisdk-nav-item uisdk-settings-nav settings-nav" data-panel="system">النظام</button>
+      <button type="button" class="uisdk-nav-item uisdk-settings-nav settings-nav" data-panel="packages">إدارة الحزم</button>
+      <button type="button" class="uisdk-nav-item uisdk-settings-nav settings-nav" data-panel="maintenance">النسخ والتحديث والترحيل</button>
+      <button type="button" class="uisdk-nav-item uisdk-settings-nav settings-nav" data-panel="logs">سجلات النظام</button>
+    </nav>
+  </aside>
+  <main class="uisdk-layout-content uisdk-page">
+    <section id="panel-system" class="settings-panel uisdk-form">
+      <article class="uisdk-surface-card uisdk-content-card">
+        <div class="uisdk-section-header"><h2 class="uisdk-typography">الشبكة</h2><span id="healthBadge" class="uisdk-status-pill">--</span></div>
+        <div class="uisdk-form-grid">
+          <uisdk-form-field label="المضيف">
+            <uisdk-text-input control-id="networkHost" value="127.0.0.1"></uisdk-text-input>
+          </uisdk-form-field>
+          <uisdk-form-field label="المنفذ">
+            <uisdk-text-input control-id="networkPort" input-type="number" value="10000"></uisdk-text-input>
+          </uisdk-form-field>
+        </div>
+        <div class="uisdk-filter-toolbar uisdk-settings-filter">
+          <label class="uisdk-check-row"><input id="networkMonitor" type="checkbox" class="uisdk-checkbox-control" checked> مراقبة الاتصال</label>
+          <uisdk-button id="checkHealth" kind="secondary" button-type="button" label="فحص"></uisdk-button>
+        </div>
+        <div class="uisdk-form-grid uisdk-settings-filter">
+          <uisdk-form-field label="السماح">
+            <textarea id="allowlistInput" class="uisdk-control" dir="ltr" style="min-height:88px;" placeholder="127.0.0.1&#10;*.example.com&#10;10.0.0.0/24"></textarea>
+          </uisdk-form-field>
+          <uisdk-form-field label="الحظر">
+            <textarea id="denylistInput" class="uisdk-control" dir="ltr" style="min-height:88px;" placeholder="192.168.1.10&#10;0.0.0.0/0"></textarea>
+          </uisdk-form-field>
+          <uisdk-form-field label="الأولوية">
+            <uisdk-select control-id="hostPriority"></uisdk-select>
+          </uisdk-form-field>
+        </div>
+        <div class="uisdk-filter-toolbar uisdk-settings-filter">
+          <uisdk-button id="addAllowHosts" kind="secondary" button-type="button" label="إضافة السماح"></uisdk-button>
+          <uisdk-button id="addDenyHosts" kind="secondary" button-type="button" label="إضافة الحظر"></uisdk-button>
+        </div>
+        <div class="uisdk-form-grid uisdk-settings-filter">
+          <article class="uisdk-surface-card uisdk-content-card">
+            <h3 class="uisdk-typography">المسموح</h3>
+            <div id="allowlistRows" class="uisdk-section-list uisdk-settings-filter"></div>
+          </article>
+          <article class="uisdk-surface-card uisdk-content-card">
+            <h3 class="uisdk-typography">المحظور</h3>
+            <div id="denylistRows" class="uisdk-section-list uisdk-settings-filter"></div>
+          </article>
+        </div>
+        <div class="uisdk-filter-toolbar uisdk-settings-filter">
+          <uisdk-button id="window1m" kind="secondary" button-type="button" label="1m"></uisdk-button>
+          <uisdk-button id="window5m" kind="secondary" button-type="button" label="5m"></uisdk-button>
+          <uisdk-button id="window15m" kind="secondary" button-type="button" label="15m"></uisdk-button>
+          <uisdk-button id="pauseCharts" kind="secondary" button-type="button" label="إيقاف"></uisdk-button>
+        </div>
+        <div class="uisdk-chart-grid uisdk-settings-filter">
+          <article class="uisdk-surface-card uisdk-chart-card">
+            <div class="uisdk-section-header"><h3 class="uisdk-typography">RTT</h3><span id="rttValue" class="uisdk-status-pill">--</span></div>
+            <div id="latencyChart" class="uisdk-chart-bars" aria-label="RTT"></div>
+          </article>
+          <article class="uisdk-surface-card uisdk-chart-card">
+            <div class="uisdk-section-header"><h3 class="uisdk-typography">الاتصال</h3><span id="probeSuccess" class="uisdk-status-pill">--</span></div>
+            <div id="successChart" class="uisdk-chart-bars" aria-label="Success"></div>
+          </article>
+        </div>
+        <article class="uisdk-surface-card uisdk-content-card uisdk-settings-filter">
+          <div class="uisdk-section-header">
+            <h3 class="uisdk-typography">Debug</h3>
+            <div class="uisdk-filter-toolbar">
+              <uisdk-select control-id="debugLevel"></uisdk-select>
+              <uisdk-text-input control-id="debugHost" placeholder="المضيف"></uisdk-text-input>
+              <uisdk-button id="copyDebug" kind="secondary" button-type="button" label="نسخ"></uisdk-button>
+              <uisdk-button id="exportDebug" kind="secondary" button-type="button" label="تصدير"></uisdk-button>
+            </div>
+          </div>
+          <div id="debugLog" class="uisdk-debug-log uisdk-scroll"></div>
+        </article>
+      </article>
+
+      <article class="uisdk-surface-card uisdk-content-card">
+        <h2 class="uisdk-typography uisdk-section-header">المستخدمين والأدوار</h2>
+        <div class="uisdk-form-grid">
+          <uisdk-form-field label="اسم المستخدم"><uisdk-text-input control-id="userName"></uisdk-text-input></uisdk-form-field>
+          <uisdk-form-field label="الاسم"><uisdk-text-input control-id="userDisplay"></uisdk-text-input></uisdk-form-field>
+          <uisdk-form-field label="الدور"><uisdk-select control-id="userRole"></uisdk-select></uisdk-form-field>
+        </div>
+        <div class="uisdk-filter-toolbar uisdk-settings-filter">
+          <uisdk-button id="addUser" kind="secondary" button-type="button" label="إضافة"></uisdk-button>
+          <uisdk-button id="addRole" kind="secondary" button-type="button" label="إضافة دور"></uisdk-button>
+        </div>
+        <div id="usersList" class="uisdk-section-list uisdk-settings-filter"></div>
+      </article>
+
+      <article class="uisdk-surface-card uisdk-content-card">
+        <h2 class="uisdk-typography uisdk-section-header">الشركة والهوية</h2>
+        <div class="uisdk-form-grid">
+          <uisdk-form-field label="الاسم القانوني"><uisdk-text-input control-id="legalName"></uisdk-text-input></uisdk-form-field>
+          <uisdk-form-field label="الاسم التجاري"><uisdk-text-input control-id="commercialName"></uisdk-text-input></uisdk-form-field>
+          <uisdk-form-field label="الرقم الضريبي"><uisdk-text-input control-id="taxId"></uisdk-text-input></uisdk-form-field>
+          <uisdk-form-field label="الدولة"><uisdk-select control-id="identityCountry"></uisdk-select></uisdk-form-field>
+          <uisdk-form-field label="العملة"><uisdk-select control-id="identityCurrency"></uisdk-select></uisdk-form-field>
+        </div>
+      </article>
+
+      <article class="uisdk-surface-card uisdk-content-card">
+        <h2 class="uisdk-typography uisdk-section-header">السنة المالية والبيانات المشتركة</h2>
+        <div class="uisdk-form-grid">
+          <uisdk-form-field label="الشهر"><uisdk-text-input control-id="fiscalMonth" input-type="number" value="1"></uisdk-text-input></uisdk-form-field>
+          <uisdk-form-field label="اليوم"><uisdk-text-input control-id="fiscalDay" input-type="number" value="1"></uisdk-text-input></uisdk-form-field>
+        </div>
+        <div class="uisdk-filter-toolbar uisdk-settings-filter">
+          <label class="uisdk-check-row"><input id="fiscalLocked" type="checkbox" class="uisdk-checkbox-control"> قفل</label>
+          <uisdk-button id="seedCurrencies" kind="secondary" button-type="button" label="بذر العملات"></uisdk-button>
+          <uisdk-button id="seedCountries" kind="secondary" button-type="button" label="بذر الدول"></uisdk-button>
+          <uisdk-button id="seedLanguages" kind="secondary" button-type="button" label="بذر اللغات"></uisdk-button>
+        </div>
+        <div id="seedStatus" class="uisdk-status-pill uisdk-settings-filter">--</div>
+      </article>
+      <uisdk-button id="saveSystem" kind="primary" button-type="button" label="حفظ"></uisdk-button>
+    </section>
+
+    <section id="panel-packages" class="settings-panel uisdk-form" hidden>
+      <article class="uisdk-surface-card uisdk-content-card">
+        <h2 class="uisdk-typography uisdk-section-header">إدارة الحزم</h2>
+        <div class="uisdk-form-grid">
+          <uisdk-form-field label="الحد الأقصى"><uisdk-text-input control-id="maxPackages" input-type="number" value="100"></uisdk-text-input></uisdk-form-field>
+          <uisdk-form-field label="أولوية التحميل"><uisdk-select control-id="loadPriority"></uisdk-select></uisdk-form-field>
+        </div>
+        <div class="uisdk-filter-toolbar" style="margin-top:12px;">
+          <label class="uisdk-check-row"><input id="allowActivation" type="checkbox" class="uisdk-checkbox-control" checked> التفعيل</label>
+          <label class="uisdk-check-row"><input id="allowLock" type="checkbox" class="uisdk-checkbox-control" checked> القفل</label>
+        </div>
+      </article>
+      <uisdk-button id="savePackages" kind="primary" button-type="button" label="حفظ"></uisdk-button>
+    </section>
+
+    <section id="panel-maintenance" class="settings-panel uisdk-form" hidden>
+      <article class="uisdk-surface-card uisdk-content-card">
+        <h2 class="uisdk-typography uisdk-section-header">النسخ والاستعادة</h2>
+        <div class="uisdk-filter-toolbar">
+          <uisdk-button id="downloadBackup" kind="secondary" button-type="button" label="نسخ احتياطي"></uisdk-button>
+          <input id="restoreArchive" type="file" accept=".zip" class="uisdk-control" style="max-width:220px;">
+          <uisdk-button id="restoreBackup" kind="secondary" button-type="button" label="استعادة"></uisdk-button>
+        </div>
+        <div id="maintenanceStatus" class="uisdk-status-pill uisdk-settings-filter">--</div>
+      </article>
+      <article class="uisdk-surface-card uisdk-content-card">
+        <h2 class="uisdk-typography uisdk-section-header">الترحيل</h2>
+        <div class="uisdk-form-grid">
+          <uisdk-form-field label="الهدف"><uisdk-select control-id="targetOS"></uisdk-select></uisdk-form-field>
+          <uisdk-form-field label="المضيف"><uisdk-text-input control-id="targetHost" placeholder="host.example"></uisdk-text-input></uisdk-form-field>
+          <uisdk-form-field label="المنفذ"><uisdk-text-input control-id="targetPort" input-type="number" value="22"></uisdk-text-input></uisdk-form-field>
+        </div>
+        <div class="uisdk-settings-filter"><uisdk-button id="verifyTransfer" kind="secondary" button-type="button" label="تحقق"></uisdk-button></div>
+      </article>
+    </section>
+
+    <section id="panel-logs" class="settings-panel uisdk-form" hidden>
+      <article class="uisdk-surface-card uisdk-content-card">
+        <div class="uisdk-section-header">
+          <h2 class="uisdk-typography">السجلات</h2>
+          <uisdk-select control-id="logCategory"></uisdk-select>
+        </div>
+        <div id="logsTable" class="uisdk-scroll uisdk-settings-logs"></div>
+        <div class="uisdk-filter-toolbar uisdk-settings-filter">
+          <uisdk-button id="logsPrev" kind="secondary" button-type="button" label="السابق"></uisdk-button>
+          <span id="logsPage" class="uisdk-count-badge">1</span>
+          <uisdk-button id="logsNext" kind="secondary" button-type="button" label="التالي"></uisdk-button>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer class="uisdk-layout-status uisdk-footer"><span>ODEX</span><span id="coreStatus">--</span></footer>
+</uisdk-layout-shell>
+
+<script>
+  let settings = null;
+  let logsPage = 1;
+  let uiMessages = {};
+  let allowRules = [];
+  let denyRules = [];
+  let chartWindowMs = 60 * 1000;
+  let chartsPaused = false;
+  let chartSamples = [];
+  let debugItems = [];
+
+  function t(key, fallback) {
+    return uiMessages[key] || fallback || key;
+  }
+
+  function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
+  async function initLocalization() {
+    const lang = (new URLSearchParams(location.search).get("lang") || localStorage.getItem("odex_lang_override") || navigator.language || "ar").split(/[-_]/)[0];
+    try {
+      const res = await fetch(`/api/localize?lang=${encodeURIComponent(lang)}&pkg=rex`);
+      if (res.ok) {
+        const bundle = await res.json();
+        uiMessages = bundle.messages || {};
+        document.documentElement.lang = bundle.lang || lang;
+        document.documentElement.dir = bundle.dir || (lang === "ar" ? "rtl" : "ltr");
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (uiMessages[key]) el.textContent = uiMessages[key];
+        });
+      }
+    } catch {}
+  }
+
+  function selectOptions(id, options, value) {
+    const el = document.querySelector(`uisdk-select[control-id="${id}"]`);
+    if (!el) return;
+    el.options = options;
+    el.value = value || options[0]?.[0] || "";
+  }
+
+  async function loadSettings() {
+    const res = await fetch("/api/core/settings");
+    if (!res.ok) throw new Error("تعذر تحميل الإعدادات");
+    settings = await res.json();
+    allowRules = (settings.network?.allowlist || []).map((rule) => ({host: rule.host, enabled: rule.enabled !== false}));
+    denyRules = (settings.network?.denylist || []).map((rule) => ({host: rule.host, enabled: rule.enabled !== false}));
+    const host = settings.network?.hosts?.[0] || "127.0.0.1";
+    const port = settings.network?.ports?.[0] || 10000;
+    document.querySelector("uisdk-text-input[control-id='networkHost']").value = host;
+    document.querySelector("uisdk-text-input[control-id='networkPort']").value = String(port);
+    document.getElementById("networkMonitor").checked = settings.network?.monitorEnabled !== false;
+    document.querySelector("uisdk-text-input[control-id='legalName']").value = settings.identity?.legalName || "";
+    document.querySelector("uisdk-text-input[control-id='commercialName']").value = settings.identity?.commercialName || "";
+    document.querySelector("uisdk-text-input[control-id='taxId']").value = settings.identity?.taxId || "";
+    document.querySelector("uisdk-text-input[control-id='fiscalMonth']").value = String(settings.fiscalYear?.startMonth || 1);
+    document.querySelector("uisdk-text-input[control-id='fiscalDay']").value = String(settings.fiscalYear?.startDay || 1);
+    document.getElementById("fiscalLocked").checked = Boolean(settings.fiscalYear?.locked);
+    document.querySelector("uisdk-text-input[control-id='maxPackages']").value = String(settings.package?.maxPackages || 100);
+    document.getElementById("allowActivation").checked = settings.package?.allowActivation !== false;
+    document.getElementById("allowLock").checked = settings.package?.allowLock !== false;
+    selectOptions("loadPriority", [["order","ترتيب"],["name","الاسم"],["dependency","التبعيات"]], settings.package?.loadPriority || "order");
+    selectOptions("hostPriority", [["deny","الحظر أولاً"],["allow","السماح أولاً"]], settings.network?.priority || "deny");
+    selectOptions("debugLevel", [["all","الكل"],["info","Info"],["warning","Warning"],["error","Error"]], "all");
+    renderHostRules();
+    selectOptions("targetOS", [["windows","Windows"],["linux","Linux"]], "windows");
+    selectOptions("logCategory", [["","الكل"],["system","النظام"],["seed","البذر"],["backup","النسخ"],["restore","الاستعادة"],["transfer","الترحيل"]], "");
+    selectOptions("userRole", [["admin","إدارة"],["operator","تشغيل"],["viewer","عرض"]], "operator");
+    selectOptions("identityCountry", [["SA","السعودية"],["AE","الإمارات"],["EG","مصر"]], settings.identity?.countryCode || "SA");
+    selectOptions("identityCurrency", [["SAR","SAR"],["AED","AED"],["USD","USD"]], settings.identity?.currencyCode || "SAR");
+    renderUsers();
+  }
+
+  function collectSettings() {
+    const current = settings || {};
+    return {
+      network: {
+        hosts: [document.querySelector("uisdk-text-input[control-id='networkHost']").value.trim()].filter(Boolean),
+        ports: [Number(document.querySelector("uisdk-text-input[control-id='networkPort']").value || 10000)],
+        monitorEnabled: document.getElementById("networkMonitor").checked,
+        allowlist: allowRules,
+        denylist: denyRules,
+        priority: document.querySelector("uisdk-select[control-id='hostPriority']").value
+      },
+      package: {
+        maxPackages: Number(document.querySelector("uisdk-text-input[control-id='maxPackages']").value || 100),
+        allowActivation: document.getElementById("allowActivation").checked,
+        allowLock: document.getElementById("allowLock").checked,
+        loadPriority: document.querySelector("uisdk-select[control-id='loadPriority']").value
+      },
+      identity: {
+        legalName: document.querySelector("uisdk-text-input[control-id='legalName']").value.trim(),
+        commercialName: document.querySelector("uisdk-text-input[control-id='commercialName']").value.trim(),
+        taxId: document.querySelector("uisdk-text-input[control-id='taxId']").value.trim(),
+        countryCode: document.querySelector("uisdk-select[control-id='identityCountry']").value,
+        currencyCode: document.querySelector("uisdk-select[control-id='identityCurrency']").value,
+        fiscalYearKey: String(document.querySelector("uisdk-text-input[control-id='fiscalMonth']").value || "1")
+      },
+      fiscalYear: {
+        startMonth: Number(document.querySelector("uisdk-text-input[control-id='fiscalMonth']").value || 1),
+        startDay: Number(document.querySelector("uisdk-text-input[control-id='fiscalDay']").value || 1),
+        locked: document.getElementById("fiscalLocked").checked
+      },
+      users: current.users || [],
+      roles: current.roles || []
+    };
+  }
+
+  async function saveSettings() {
+    const res = await fetch("/api/core/settings", {
+      method: "PUT",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(collectSettings())
+    });
+    if (!res.ok) throw new Error(await res.text());
+    settings = await res.json();
+  }
+
+  function renderUsers() {
+    const root = document.getElementById("usersList");
+    root.replaceChildren();
+    for (const user of (settings?.users || [])) {
+      const row = document.createElement("div");
+      row.className = "uisdk-check-row";
+      row.textContent = `${user.displayName || user.username} — ${(user.roles || []).join(", ")}`;
+      root.append(row);
+    }
+  }
+
+  function validateHostRule(value) {
+    const host = value.trim().toLowerCase();
+    if (!host) return false;
+    if (/^(?:\d{1,3}\.){3}\d{1,3}(?:\/\d{1,2})?$/.test(host)) {
+      if (host.includes("/")) {
+        try { return Boolean(new URL(`http://${host}`)); } catch { return false; }
+      }
+      return host.split(".").every((part) => Number(part) >= 0 && Number(part) <= 255);
+    }
+    if (/^[0-9a-f:]+(?:\/\d{1,3})?$/i.test(host)) return true;
+    if (/^\*\.[a-z0-9.-]+$/.test(host)) return !host.split(".").some((part) => part.length > 63);
+    if (/^\d{1,3}(?:\.\d{1,3}){3}-\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return true;
+    return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(host);
+  }
+
+  function parseHostRules(text) {
+    const seen = new Set();
+    return text.split(/[\n,\r]+/)
+      .map((value) => value.trim())
+      .filter((value) => value)
+      .filter((value) => {
+        if (!validateHostRule(value)) return false;
+        const key = value.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .map((host) => ({host, enabled:true}));
+  }
+
+  function renderHostRules() {
+    renderHostRuleRows("allowlistRows", allowRules, "allow");
+    renderHostRuleRows("denylistRows", denyRules, "deny");
+  }
+
+  function renderHostRuleRows(containerId, rules, kind) {
+    const root = document.getElementById(containerId);
+    root.replaceChildren();
+    if (!rules.length) {
+      const empty = document.createElement("div");
+      empty.className = "uisdk-status-pill";
+      empty.textContent = "--";
+      root.append(empty);
+      return;
+    }
+    rules.forEach((rule, index) => {
+      const row = document.createElement("div");
+      row.className = "uisdk-host-row";
+      const host = document.createElement("span");
+      host.textContent = rule.host;
+      host.dir = "ltr";
+      const toggle = document.createElement("label");
+      toggle.className = "uisdk-check-row";
+      toggle.innerHTML = '<input type="checkbox" class="uisdk-checkbox-control">';
+      const checkbox = toggle.querySelector("input");
+      checkbox.checked = rule.enabled !== false;
+      checkbox.addEventListener("change", () => {
+        rule.enabled = checkbox.checked;
+        routeHostDiagnostic(kind, rule.host);
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "uisdk-secondary-button";
+      remove.textContent = "حذف";
+      remove.addEventListener("click", () => {
+        rules.splice(index, 1);
+        renderHostRules();
+      });
+      row.append(host, toggle, remove);
+      root.append(row);
+    });
+  }
+
+  function redactDebugValue(value) {
+    return String(value)
+      .replace(/(authorization|token|password|secret|api[_-]?key)\s*[=:]\s*[^\s,&]+/gi, "$1=[redacted]")
+      .replace(/bearer\s+[a-z0-9._~-]+/gi, "Bearer [redacted]");
+  }
+
+  function routeHostDiagnostic(kind, host) {
+    const diagnostic = {
+      code: "LGC-NET-HOST-CONFLICT",
+      level: "warning",
+      resolution_ar: "راجع قاعدة الأولوية للحظر والسماح.",
+      verify_step_ar: "تحقق من تطابق المضيف في قائمتَي السماح والحظر.",
+      host: redactDebugValue(host)
+    };
+    console.warn("[diagnostic_router]", diagnostic);
+    appendDebugRow("warning", kind === "deny" ? "deny" : "allow", host, "configured");
+  }
+
+  function appendDebugRow(level, host, event, status) {
+    const row = document.createElement("div");
+    row.className = "uisdk-debug-row";
+    row.innerHTML = "";
+    const cells = [
+      new Date().toLocaleTimeString(),
+      redactDebugValue(host || "-").slice(0, 32),
+      redactDebugValue(`${event || "-"}`),
+      redactDebugValue(status || "-")
+    ];
+    for (const text of cells) {
+      const cell = document.createElement("span");
+      cell.textContent = text;
+      row.append(cell);
+    }
+    const root = document.getElementById("debugLog");
+    root.prepend(row);
+  }
+
+  function renderChart() {
+    const now = Date.now();
+    const cutoff = now - chartWindowMs;
+    const visible = chartSamples.filter((sample) => new Date(sample.timestamp).getTime() >= cutoff);
+    const latencyRoot = document.getElementById("latencyChart");
+    const successRoot = document.getElementById("successChart");
+    latencyRoot.replaceChildren();
+    successRoot.replaceChildren();
+    if (!visible.length) {
+      const empty = document.createElement("span");
+      empty.className = "uisdk-status-pill";
+      empty.textContent = "--";
+      latencyRoot.append(empty);
+      successRoot.append(empty.cloneNode(true));
+      return;
+    }
+    let successCount = 0;
+    visible.forEach((sample) => {
+      if (sample.success) successCount++;
+      const latencyBar = document.createElement("span");
+      latencyBar.className = `uisdk-chart-bar ${sample.status || "down"}`;
+      latencyBar.style.height = `${Math.max(3, Math.min(100, (Number(sample.latencyMs) || 0) / 5))}%`;
+      latencyRoot.append(latencyBar);
+      const successBar = document.createElement("span");
+      successBar.className = `uisdk-chart-bar ${sample.success ? "success" : "failure"}`;
+      successBar.style.height = sample.success ? "85%" : "25%";
+      successRoot.append(successBar);
+    });
+    document.getElementById("rttValue").textContent = `${visible[visible.length - 1]?.latencyMs || 0}ms`;
+    document.getElementById("probeSuccess").textContent = `${Math.round((successCount / visible.length) * 100)}%`;
+  }
+
+  async function probeNetwork() {
+    if (chartsPaused) return;
+    const host = document.querySelector("uisdk-text-input[control-id='networkHost']").value.trim();
+    try {
+      const res = await fetch(`/api/core/network/probe?host=${encodeURIComponent(host)}`);
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      chartSamples.push({
+        timestamp: data.history?.at(-1)?.timestamp || new Date().toISOString(),
+        latencyMs: data.latencyMs,
+        success: data.status !== "down",
+        status: data.status
+      });
+      if (chartSamples.length > 180) chartSamples = chartSamples.slice(-180);
+      renderChart();
+      document.getElementById("healthBadge").textContent = `${data.status} • ${data.latencyMs}ms`;
+      appendDebugRow("info", host, "probe", data.status);
+    } catch (error) {
+      appendDebugRow("error", host, "probe", "failed");
+      routeHostDiagnostic("network", host);
+    }
+  }
+
+  async function loadDebug() {
+    const level = document.querySelector("uisdk-select[control-id='debugLevel']").value;
+    const host = document.querySelector("uisdk-text-input[control-id='debugHost']").value.trim();
+    const res = await fetch(`/api/core/network/debug?level=${encodeURIComponent(level)}&host=${encodeURIComponent(host)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    debugItems = data.items || [];
+    const root = document.getElementById("debugLog");
+    root.replaceChildren();
+    if (!debugItems.length) {
+      appendDebugRow("info", "-", "waiting", "idle");
+      return;
+    }
+    debugItems.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "uisdk-debug-row";
+      for (const text of [
+        item.timestamp || "",
+        redactDebugValue(item.host || "-").slice(0, 32),
+        redactDebugValue(item.event || "-"),
+        redactDebugValue(item.status || "-")
+      ]) {
+        const cell = document.createElement("span");
+        cell.textContent = text;
+        row.append(cell);
+      }
+      root.append(row);
+    });
+  }
+
+  async function checkHealth() {
+    const badge = document.getElementById("healthBadge");
+    const status = document.getElementById("coreStatus");
+    try {
+      const res = await fetch("/api/core/health");
+      const data = await res.json();
+      badge.textContent = data.status === "ok" ? `${data.status} • ${data.latencyMs}ms` : data.status;
+      status.textContent = badge.textContent;
+    } catch {
+      badge.textContent = "error";
+      status.textContent = "error";
+    }
+  }
+
+  async function seed(scope) {
+    setText("seedStatus", "...");
+    const res = await fetch("/api/core/seed", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({scope, package:"rex"})
+    });
+    setText("seedStatus", res.ok ? "تم" : "تعذر");
+  }
+
+  async function downloadBackup() {
+    const res = await fetch("/api/core/backup", {method:"POST"});
+    if (!res.ok) { setText("maintenanceStatus","تعذر"); return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "odex-backup.zip";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setText("maintenanceStatus","تم");
+  }
+
+  async function restoreBackup() {
+    const file = document.getElementById("restoreArchive").files[0];
+    if (!file) { setText("maintenanceStatus","اختر ملف"); return; }
+    const form = new FormData();
+    form.append("archive", file);
+    const res = await fetch("/api/core/restore", {method:"POST", body:form});
+    setText("maintenanceStatus", res.ok ? "تمت الاستعادة" : "تعذر");
+  }
+
+  async function verifyTransfer() {
+    const payload = {
+      targetOS: document.querySelector("uisdk-select[control-id='targetOS']").value,
+      host: document.querySelector("uisdk-text-input[control-id='targetHost']").value.trim(),
+      port: Number(document.querySelector("uisdk-text-input[control-id='targetPort']").value || 22)
+    };
+    const res = await fetch("/api/core/transfer", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    setText("maintenanceStatus", res.ok ? "تم التحقق" : "تعذر");
+  }
+
+  async function loadLogs() {
+    const category = document.querySelector("uisdk-select[control-id='logCategory']").value;
+    const res = await fetch(`/api/core/logs?category=${encodeURIComponent(category)}&page=${logsPage}&pageSize=50`);
+    const data = res.ok ? await res.json() : {items:[],total:0};
+    const root = document.getElementById("logsTable");
+    root.replaceChildren();
+    if (!data.items.length) {
+      const empty = document.createElement("div");
+      empty.className = "uisdk-empty-state";
+      empty.textContent = "لا توجد سجلات";
+      root.append(empty);
+    } else {
+      for (const item of data.items) {
+        const row = document.createElement("div");
+        row.className = "uisdk-check-row uisdk-settings-row";
+        row.textContent = `${item.timestamp || ""} • ${item.category || ""} • ${item.action || ""} • ${item.status || ""}`;
+        root.append(row);
+      }
+    }
+    setText("logsPage", String(logsPage));
+  }
+
+  function showPanel(name) {
+    document.querySelectorAll(".settings-panel").forEach((panel) => panel.hidden = panel.id !== `panel-${name}`);
+  }
+
+  document.getElementById("toggleCoreSidebar").addEventListener("click", () => {
+    document.querySelector("uisdk-layout-shell").toggleSidebar();
+  });
+  document.getElementById("addAllowHosts").addEventListener("click", () => {
+    const additions = parseHostRules(document.getElementById("allowlistInput").value);
+    for (const rule of additions) {
+      if (!allowRules.some((item) => item.host === rule.host)) allowRules.push(rule);
+      if (denyRules.some((item) => item.host === rule.host && item.enabled)) routeHostDiagnostic("allow", rule.host);
+    }
+    document.getElementById("allowlistInput").value = "";
+    renderHostRules();
+  });
+  document.getElementById("addDenyHosts").addEventListener("click", () => {
+    const additions = parseHostRules(document.getElementById("denylistInput").value);
+    for (const rule of additions) {
+      if (!denyRules.some((item) => item.host === rule.host)) denyRules.push(rule);
+      if (allowRules.some((item) => item.host === rule.host && item.enabled)) routeHostDiagnostic("deny", rule.host);
+    }
+    document.getElementById("denylistInput").value = "";
+    renderHostRules();
+  });
+  document.getElementById("window1m").addEventListener("click", () => { chartWindowMs = 60 * 1000; renderChart(); });
+  document.getElementById("window5m").addEventListener("click", () => { chartWindowMs = 5 * 60 * 1000; renderChart(); });
+  document.getElementById("window15m").addEventListener("click", () => { chartWindowMs = 15 * 60 * 1000; renderChart(); });
+  document.getElementById("pauseCharts").addEventListener("click", (event) => {
+    chartsPaused = !chartsPaused;
+    event.currentTarget.querySelector("button")?.setAttribute("aria-pressed", String(chartsPaused));
+  });
+  document.getElementById("copyDebug").addEventListener("click", async () => {
+    const snapshot = JSON.stringify(debugItems.map((item) => ({
+      timestamp: item.timestamp,
+      level: item.level,
+      host: redactDebugValue(item.host),
+      event: item.event,
+      status: item.status
+    })), null, 2);
+    try { await navigator.clipboard.writeText(snapshot); } catch {}
+  });
+  document.getElementById("exportDebug").addEventListener("click", () => {
+    const snapshot = JSON.stringify(debugItems.map((item) => ({
+      timestamp: item.timestamp,
+      level: item.level,
+      host: redactDebugValue(item.host),
+      event: item.event,
+      status: item.status
+    })), null, 2);
+    const url = URL.createObjectURL(new Blob([snapshot], {type:"application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "core-debug.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  document.querySelector("uisdk-select[control-id='debugLevel']").addEventListener("change", loadDebug);
+  document.querySelector("uisdk-text-input[control-id='debugHost']").addEventListener("input", loadDebug);
+  document.getElementById("backCore").addEventListener("click", () => location.assign("/core"));
+  document.querySelectorAll(".settings-nav").forEach((button) => button.addEventListener("click", () => showPanel(button.dataset.panel)));
+  document.getElementById("checkHealth").addEventListener("click", checkHealth);
+  document.getElementById("seedCurrencies").addEventListener("click", () => seed("currencies"));
+  document.getElementById("seedCountries").addEventListener("click", () => seed("countries"));
+  document.getElementById("seedLanguages").addEventListener("click", () => seed("languages"));
+  document.getElementById("saveSystem").addEventListener("click", async () => { try { await saveSettings(); setText("seedStatus","تم الحفظ"); } catch (e) { setText("seedStatus","تعذر"); } });
+  document.getElementById("savePackages").addEventListener("click", async () => { try { await saveSettings(); } catch {} });
+  document.getElementById("downloadBackup").addEventListener("click", downloadBackup);
+  document.getElementById("restoreBackup").addEventListener("click", restoreBackup);
+  document.getElementById("verifyTransfer").addEventListener("click", verifyTransfer);
+  document.querySelector("uisdk-select[control-id='logCategory']").addEventListener("change", () => { logsPage = 1; loadLogs(); });
+  document.getElementById("logsPrev").addEventListener("click", () => { if (logsPage > 1) { logsPage--; loadLogs(); } });
+  document.getElementById("logsNext").addEventListener("click", () => { logsPage++; loadLogs(); });
+  document.getElementById("addUser").addEventListener("click", () => {
+    if (!settings) settings = {};
+    settings.users = settings.users || [];
+    const username = document.querySelector("uisdk-text-input[control-id='userName']").value.trim();
+    if (!username) return;
+    settings.users.push({
+      username,
+      displayName: document.querySelector("uisdk-text-input[control-id='userDisplay']").value.trim() || username,
+      roles: [document.querySelector("uisdk-select[control-id='userRole']").value],
+      status: "active"
+    });
+    renderUsers();
+  });
+  document.getElementById("addRole").addEventListener("click", () => {
+    if (!settings) settings = {};
+    settings.roles = settings.roles || [];
+    settings.roles.push({name:"custom", permissions:["read"]});
+  });
+
+  initLocalization().finally(async () => {
+    try { await loadSettings(); } catch {}
+    await checkHealth();
+    await loadLogs();
+    await probeNetwork();
+    await loadDebug();
+    setInterval(probeNetwork, 5000);
+    setInterval(loadDebug, 5000);
+  });
+</script>
+</body>
+</html>

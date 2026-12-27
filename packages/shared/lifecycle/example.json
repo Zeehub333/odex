@@ -1,0 +1,25 @@
+{
+  "packageId": "rex",
+  "sqliteDbRef": "packages/rex/data/rex.db",
+  "entityKeys": ["voucher", "customer"],
+  "workspaceRegistry": {
+    "sourceFolder": "packages/rex/workspaces",
+    "triggerRegistry": [
+      "voucher-open-report",
+      "customer-open-record"
+    ]
+  },
+  "appManifests": [
+    "packages/rex/apps/component-showcase/manifest.json"
+  ],
+  "entityBindings": {
+    "component-showcase": ["voucher", "customer"]
+  },
+  "externalAdapters": [
+    {
+      "appId": "component-showcase",
+      "adapterId": "banking-api",
+      "contractRef": "packages/rex/apps/component-showcase/bindings/data-contracts"
+    }
+  ]
+}

@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مدير الحزم — 10000/core</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', system-ui, sans-serif; background:#fff; color:#1e293b; }
+    .md-card { transition:.18s ease; box-shadow:0 1px 3px rgba(15,23,42,.08); }
+    .md-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px -6px rgba(30,64,175,.12); border-color:#bfdbfe; }
+    .md-add-card { transition:.2s ease; }
+    .md-add-card:hover { background:#eff6ff; border-color:#2563eb; color:#1d4ed8; }
+  </style>
+</head>
+<body class="min-h-screen flex bg-white overflow-x-hidden">
+  <aside class="w-64 shrink-0 bg-gradient-to-b from-blue-800 via-blue-700 to-blue-900 text-white flex flex-col justify-between min-h-screen sticky top-0 h-screen shadow-xl z-30">
+    <div class="flex flex-col flex-1 overflow-y-auto">
+      <div class="px-5 py-5 border-b border-blue-600/50 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg">R</div>
+        <div><div class="font-extrabold text-base" data-i18n="ODEX Core">ODEX Core</div><div class="text-[11px] text-blue-200" data-i18n="Package Manager">مدير الحزم</div></div>
+      </div>
+      <nav class="p-3 space-y-1.5">
+        <button onclick="openNewPackageModal()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-white/15 hover:bg-white/25 border border-white/15 text-start"><span data-i18n="New" data-i18n-ctx="nav">جديد</span></button>
+        <div class="h-px bg-blue-600/50 my-2"></div>
+        <button onclick="saveCurrentState()" class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-50 hover:bg-white/10 text-start" data-i18n="Save" data-i18n-ctx="nav">حفظ</button>
+        <button onclick="openSaveAsModal()" class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-50 hover:bg-white/10 text-start" data-i18n="Save As" data-i18n-ctx="nav">حفظ باسم</button>
+        <button onclick="triggerImport()" class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-50 hover:bg-white/10 text-start" data-i18n="Import" data-i18n-ctx="nav">استيراد</button>
+        <input type="file" id="importInput" accept=".json,.zip" class="hidden" onchange="handleImportFile(event)">
+        <button onclick="exportToZip()" class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-50 hover:bg-white/10 text-start" data-i18n="Export ZIP" data-i18n-ctx="nav">تصدير إلى ZIP</button>
+        <div class="h-px bg-blue-600/50 my-2"></div>
+        <button onclick="location.assign('/core/settings')" class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-50 hover:bg-white/10 text-start" data-i18n="Settings" data-i18n-ctx="nav">الإعدادات</button>
+      </nav>
+    </div>
+    <div class="p-4 border-t border-blue-600/50 text-[11px] text-blue-200 space-y-1">
+      <div class="flex items-center justify-between"><span data-i18n="Status">الحالة</span><span class="text-emerald-300 font-bold" data-i18n="Connected">متصل</span></div>
+      <div class="flex items-center justify-between"><span data-i18n="Packages">الحزم</span><span id="sidebarPkgCount" class="font-bold text-white">0</span></div>
+    </div>
+  </aside>
+
+  <main class="flex-1 bg-white min-h-screen flex flex-col">
+    <header class="px-6 sm:px-8 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white sticky top-0 z-20">
+      <h1 class="text-2xl font-extrabold text-slate-900" data-i18n="Packages">الحزم</h1>
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <div class="relative flex-1 sm:w-72">
+          <input id="searchPackages" oninput="renderPackages()" data-i18n-placeholder="Search..." placeholder="بحث..." class="w-full border border-slate-200 rounded-xl py-2 px-3 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+        </div>
+        <select id="langSwitcher" onchange="changeLanguage(this.value)" class="border border-slate-200 rounded-xl py-2 px-2.5 text-xs font-bold bg-slate-50">
+          <option value="ar">AR</option>
+          <option value="en">EN</option>
+        </select>
+      </div>
+    </header>
+    <section class="p-6 sm:p-8 flex-1"><div id="packagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div></section>
+  </main>
+
+  <div id="packageModal" class="hidden fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between"><h3 id="modalTitle" class="text-lg font-extrabold">إضافة حزمة جديدة</h3><button onclick="closeModal('packageModal')" class="text-lg">×</button></div>
+      <div class="space-y-4">
+        <div><label class="block text-xs font-bold mb-1.5">اسم الحزمة</label><input id="pkgNameInput" class="w-full border rounded-xl px-3 py-2.5 text-sm"></div>
+        <div><label class="block text-xs font-bold mb-1.5">معرّف الحزمة</label><input id="pkgCodeInput" dir="ltr" placeholder="finance-core" class="w-full border rounded-xl px-3 py-2.5 text-sm text-left"></div>
+        <div><label class="block text-xs font-bold mb-1.5">وصف مختصر</label><textarea id="pkgDescInput" rows="2" class="w-full border rounded-xl px-3 py-2 text-sm"></textarea></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold mb-1.5">الإصدار</label><input id="pkgVersionInput" dir="ltr" value="1.0.0" class="w-full border rounded-xl px-3 py-2 text-sm"></div>
+          <div><label class="block text-xs font-bold mb-1.5">الحالة</label><select id="pkgStatusInput" class="w-full border rounded-xl px-3 py-2 text-sm"><option value="نشط">نشط</option><option value="مسودة">مسودة</option><option value="قيد الترحيل">قيد الترحيل</option></select></div>
+        </div>
+        <div class="border-t border-slate-200 pt-4">
+          <h4 class="text-sm font-extrabold text-slate-800 mb-3">ربط مؤسّسة الحزمة</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold mb-1.5">الدولة</label><select id="pkgCountryInput" class="w-full border rounded-xl px-3 py-2 text-sm"><option value="">لم تُسجّل بيانات دولة بعد</option></select></div>
+            <div><label class="block text-xs font-bold mb-1.5">العملة</label><select id="pkgCurrencyInput" class="w-full border rounded-xl px-3 py-2 text-sm"><option value="">لم تُسجّل عملات بعد</option></select></div>
+            <div><label class="block text-xs font-bold mb-1.5">المدينة</label><select id="pkgCityInput" class="w-full border rounded-xl px-3 py-2 text-sm"><option value="">لم تُسجّل مدن بعد</option></select></div>
+            <div><label class="block text-xs font-bold mb-1.5">الفرع</label><select id="pkgBranchInput" class="w-full border rounded-xl px-3 py-2 text-sm"><option value="">لم تُسجّل فروع بعد</option></select></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2"><button onclick="closeModal('packageModal')" class="px-4 py-2 text-xs bg-slate-100 rounded-xl">إلغاء</button><button onclick="submitPackage()" class="px-5 py-2 text-xs text-white bg-blue-700 rounded-xl">حفظ الحزمة</button></div>
+    </div>
+  </div>
+
+  <div id="saveAsModal" class="hidden fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between"><h3 class="font-extrabold">حفظ باسم</h3><button onclick="closeModal('saveAsModal')">×</button></div>
+      <input id="saveAsInput" dir="ltr" value="odex-packages-workspace.json" class="w-full border rounded-xl px-3 py-2 text-sm text-left">
+      <div class="flex justify-end gap-2"><button onclick="closeModal('saveAsModal')" class="px-4 py-2 text-xs bg-slate-100 rounded-xl">إلغاء</button><button onclick="confirmSaveAs()" class="px-4 py-2 text-xs text-white bg-blue-700 rounded-xl">حفظ وتنزيل</button></div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex justify-between"><h3 class="font-extrabold">إعدادات مدير الحزم</h3><button onclick="closeModal('settingsModal')">×</button></div>
+      <div class="space-y-3 text-sm">
+        <label class="flex justify-between p-3 rounded-xl bg-slate-50 border"><span>الترحيل عند الاستيراد</span><input type="checkbox" checked></label>
+        <label class="flex justify-between p-3 rounded-xl bg-slate-50 border"><span>تسجيل العمليات</span><input type="checkbox" checked></label>
+        <label class="flex justify-between p-3 rounded-xl bg-slate-50 border"><span>حماية الأعمدة</span><input type="checkbox" checked></label>
+      </div>
+      <div class="flex justify-end"><button onclick="closeModal('settingsModal'); showToast('تم حفظ الإعدادات بنجاح','success')" class="px-5 py-2 text-xs text-white bg-blue-700 rounded-xl">حفظ</button></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 space-y-2"></div>
+
+  <script>
+    let packages = [];
+    let editingIndex = null;
+    let i18nMessages = {};
+
+    function detectLang() {
+      const q = new URLSearchParams(location.search).get('lang');
+      if (q) return q.toLowerCase().split(/[-_]/)[0];
+      try {
+        const saved = localStorage.getItem('odex_lang_override');
+        if (saved) return saved;
+      } catch {}
+      return (navigator.language || 'ar').toLowerCase().split(/[-_]/)[0];
+    }
+
+    function t(key, fallback) {
+      return i18nMessages[key] || fallback || key;
+    }
+
+    async function initLocalization(langOverride) {
+      const lang = langOverride || detectLang();
+      try {
+        const res = await fetch(`/api/localize?lang=${encodeURIComponent(lang)}`);
+        if (res.ok) {
+          const bundle = await res.json();
+          i18nMessages = bundle.messages || {};
+          document.documentElement.lang = bundle.lang || lang;
+          document.documentElement.dir = bundle.dir || (lang === 'ar' ? 'rtl' : 'ltr');
+          const sel = document.getElementById('langSwitcher');
+          if (sel) sel.value = document.documentElement.lang;
+          document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const k = el.getAttribute('data-i18n');
+            const ctx = el.getAttribute('data-i18n-ctx');
+            const fullKey = ctx ? `${ctx}\u0004${k}` : k;
+            const val = (fullKey && i18nMessages[fullKey]) || (k && i18nMessages[k]);
+            if (val) el.textContent = val;
+          });
+          document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+            const k = el.getAttribute('data-i18n-placeholder');
+            if (k && i18nMessages[k]) el.placeholder = i18nMessages[k];
+          });
+        }
+      } catch {}
+      renderPackages();
+    }
+
+    function changeLanguage(lang) {
+      try { localStorage.setItem('odex_lang_override', lang); } catch {}
+      initLocalization(lang);
+    }
+    async function loadPackages() {
+      try {
+        const response = await fetch('/api/packages');
+        if (!response.ok) throw new Error('تعذر تحميل الحزم من OSM');
+        const data = await response.json();
+        packages = Array.isArray(data) ? data.map((pkg) => ({
+          id: pkg.code || pkg.name,
+          name: pkg.name,
+          code: pkg.code || pkg.name,
+          desc: pkg.description || '',
+          version: pkg.version || '1.0.0',
+          status: pkg.status || 'نشط',
+          entities: pkg.entities || 0,
+          apps: pkg.apps || 0
+        })) : [];
+      } catch (error) {
+        packages = [];
+        showToast(error.message || 'تعذّر الاتصال بـOSM','error');
+      }
+      renderPackages();
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'نشط') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (status === 'قيد الترحيل') return 'bg-amber-50 text-amber-700 border-amber-200';
+      return 'bg-slate-100 text-slate-600 border-slate-200';
+    }
+
+    function renderPackages() {
+      const grid = document.getElementById('packagesGrid');
+      const query = (document.getElementById('searchPackages').value || '').trim().toLowerCase();
+      document.getElementById('sidebarPkgCount').textContent = packages.length;
+      const filtered = packages.map((pkg,index)=>({pkg,index})).filter(({pkg}) => !query || pkg.name.toLowerCase().includes(query) || pkg.code.toLowerCase().includes(query) || pkg.desc.toLowerCase().includes(query));
+      grid.innerHTML = filtered.length ? filtered.map(({pkg,index}) => `
+        <article class="md-card bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between min-h-[190px] cursor-pointer" onclick="window.location.href='/core/' + encodeURIComponent('${pkg.code}') + '/edit'">
+          <div><div class="flex items-start justify-between gap-2 mb-3"><div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-lg">${pkg.name.trim().charAt(0)}</div><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${statusBadgeClass(pkg.status)}">${pkg.status}</span></div>
+          <h2 class="text-base font-extrabold text-slate-900">${pkg.name}</h2><div class="text-[11px] font-mono text-blue-700 font-semibold mt-0.5" dir="ltr">${pkg.code} • v${pkg.version}</div><p class="text-xs text-slate-500 mt-2">${pkg.desc}</p></div>
+          <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <div class="flex gap-3"><span>${pkg.entities} كيان</span><span>•</span><span>${pkg.apps} تطبيق</span></div>
+            <div class="flex items-center gap-2">
+              <a href="/core/${encodeURIComponent(pkg.code)}/edit" onclick="event.stopPropagation()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-bold">فتح</a>
+              <button type="button" onclick="event.stopPropagation(); openEditPackageModal(${index})" class="px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 font-bold">تعديل</button>
+              <button type="button" onclick="event.stopPropagation(); deletePackage(${index})" class="px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-700 font-bold">حذف</button>
+            </div>
+          </div>
+        </article>`).join('') + `<button type="button" onclick="openNewPackageModal()" class="md-add-card min-h-[190px] rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 text-slate-400 flex flex-col items-center justify-center gap-2 p-5"><span class="text-6xl leading-none">+</span><span class="text-xs font-bold">إضافة حزمة جديدة</span></button>` :
+        `<div class="col-span-full min-h-[190px] border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50 flex flex-col items-center justify-center gap-3 text-slate-500"><div class="text-3xl">□</div><div class="text-sm font-bold">لا توجد حزم مسجلة حاليًا</div><button type="button" onclick="openNewPackageModal()" class="px-4 py-2 text-xs font-bold text-blue-700 bg-blue-50 rounded-xl">إضافة حزمة جديدة</button></div>`;
+    }
+
+    function openNewPackageModal() {
+      editingIndex = null;
+      document.getElementById('modalTitle').textContent = 'إضافة حزمة جديدة';
+      document.getElementById('pkgNameInput').value = '';
+      document.getElementById('pkgCodeInput').value = '';
+      document.getElementById('pkgDescInput').value = '';
+      document.getElementById('pkgVersionInput').value = '1.0.0';
+      document.getElementById('pkgStatusInput').value = 'نشط';
+      document.getElementById('pkgCountryInput').value = '';
+      document.getElementById('pkgCurrencyInput').value = '';
+      document.getElementById('pkgCityInput').value = '';
+      document.getElementById('pkgBranchInput').value = '';
+      openModal('packageModal');
+    }
+
+    function openEditPackageModal(index) {
+      editingIndex = index;
+      const pkg = packages[index];
+      document.getElementById('modalTitle').textContent = 'تعديل بيانات الحزمة';
+      document.getElementById('pkgNameInput').value = pkg.name;
+      document.getElementById('pkgCodeInput').value = pkg.code;
+      document.getElementById('pkgDescInput').value = pkg.desc;
+      document.getElementById('pkgVersionInput').value = pkg.version;
+      document.getElementById('pkgStatusInput').value = pkg.status;
+      const metadata = pkg.metadata || {};
+      document.getElementById('pkgCountryInput').value = metadata.countryId || '';
+      document.getElementById('pkgCurrencyInput').value = metadata.currencyCode || '';
+      document.getElementById('pkgCityInput').value = metadata.cityId || '';
+      document.getElementById('pkgBranchInput').value = metadata.branchId || '';
+      openModal('packageModal');
+    }
+
+    async function submitPackage() {
+      const name = document.getElementById('pkgNameInput').value.trim();
+      const code = document.getElementById('pkgCodeInput').value.trim();
+      const description = document.getElementById('pkgDescInput').value.trim();
+      const version = document.getElementById('pkgVersionInput').value.trim() || '1.0.0';
+      const status = document.getElementById('pkgStatusInput').value;
+      if (!name) return showToast('يرجى إدخال اسم الحزمة أولاً','error');
+      if (!code) return showToast('يرجى إدخال معرّف الحزمة','error');
+      const payload = {
+        name,
+        code,
+        description,
+        version,
+        status,
+        entities:0,
+        apps:0,
+        url:'',
+        metadata:{
+          countryId:document.getElementById('pkgCountryInput').value||null,
+          currencyCode:document.getElementById('pkgCurrencyInput').value||null,
+          cityId:document.getElementById('pkgCityInput').value||null,
+          branchId:document.getElementById('pkgBranchInput').value||null
+        }
+      };
+      try {
+        const response = await fetch('/api/packages', {
+          method: editingIndex === null ? 'POST' : 'PUT',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(editingIndex === null ? payload : {oldName:packages[editingIndex].name,...payload})
+        });
+        if (!response.ok) throw new Error(await response.text());
+        await loadPackages();
+        closeModal('packageModal');
+        showToast(editingIndex === null ? `تمت إضافة الحزمة: ${name}` : `تم تحديث الحزمة: ${name}`,'success');
+      } catch (error) { showToast(error.message || 'تعذّر حفظ الحزمة','error'); }
+    }
+
+    async function deletePackage(index) {
+      const pkg = packages[index];
+      if (!pkg) return;
+      if (!confirm(`حذف الحزمة "${pkg.name}" ومجلدها؟`)) return;
+      try {
+        const response = await fetch(`/api/packages?code=${encodeURIComponent(pkg.code)}&name=${encodeURIComponent(pkg.name)}`, {method:'DELETE'});
+        if (!response.ok) throw new Error(await response.text());
+        await loadPackages();
+        showToast(`تم حذف الحزمة: ${pkg.name}`,'success');
+      } catch (error) {
+        showToast(error.message || 'تعذّر حذف الحزمة','error');
+      }
+    }
+
+    async function saveCurrentState() {
+      await loadPackages();
+      showToast('تم تحديث قائمة الحزم','success');
+    }
+    function openSaveAsModal() { openModal('saveAsModal'); }
+    function confirmSaveAs() {
+      const filename = document.getElementById('saveAsInput').value.trim() || 'odex-packages.json';
+      const blob = new Blob([JSON.stringify({packages},null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url);
+      closeModal('saveAsModal'); showToast(`تم تنزيل الملف: ${filename}`,'success');
+    }
+    function triggerImport(){document.getElementById('importInput').click();}
+    function handleImportFile(event) {
+      const file=event.target.files?.[0]; if(!file)return;
+      if(!file.name.endsWith('.json')) return showToast('استيراد ZIP يحتاج خدمة حزم فعّالة','info');
+      const reader=new FileReader();
+      reader.onload=async()=>{
+        try{
+          const parsed=JSON.parse(String(reader.result));
+          const list=Array.isArray(parsed)?parsed:(parsed.packages||[]);
+          if(!Array.isArray(list))throw new Error('صيغة JSON غير مطابقة');
+          let imported=0;
+          for(const pkg of list){
+            const response=await fetch('/api/packages',{
+              method:'POST',
+              headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({
+                name:pkg.name||pkg.code,
+                code:pkg.code||pkg.name,
+                description:pkg.description||pkg.desc||'',
+                version:pkg.version||'1.0.0',
+                status:pkg.status||'نشط',
+                entities:pkg.entities||0,
+                apps:pkg.apps||0
+              })
+            });
+            if(response.status!==409) imported++;
+          }
+          await loadPackages();
+          showToast(`تم استيراد ${imported} حزمة`,'success');
+        }catch(error){showToast(error.message,'error')}
+      };
+      reader.readAsText(file);
+      event.target.value='';
+    }
+    async function exportToZip(){showToast('التصدير إلى ZIP مرتبط بخدمة /core/packages/export','info');}
+    function openModal(id){document.getElementById(id).classList.remove('hidden');}
+    function closeModal(id){document.getElementById(id).classList.add('hidden');}
+    function showToast(msg,type='info') {
+      const container=document.getElementById('toastContainer'); const el=document.createElement('div');
+      el.className=(type==='success'?'bg-emerald-700':type==='error'?'bg-red-600':'bg-blue-800')+' text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg';
+      el.textContent=msg; container.appendChild(el); setTimeout(()=>el.remove(),2600);
+    }
+    initLocalization().then(loadPackages);
+  </script>
+</body>
+</html>

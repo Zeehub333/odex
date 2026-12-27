@@ -1,0 +1,22 @@
+{
+  "packageId": "rex",
+  "databaseRef": "data.db",
+  "enabledConnections": [
+    {
+      "id": "rex-local",
+      "engine": "sqlite",
+      "host": "local",
+      "mode": "package-local"
+    }
+  ],
+  "ruleKeys": [
+    "company.country-currency",
+    "branch.active",
+    "voucher.document-binding"
+  ],
+  "syncPolicy": {
+    "mode": "atomic",
+    "dryRunRequired": true,
+    "rollbackOnFailure": true
+  }
+}

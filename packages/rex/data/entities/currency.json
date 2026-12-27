@@ -1,0 +1,15 @@
+{
+  "key": "currency",
+  "nameAr": "العملة",
+  "tableName": "currencies",
+  "fields": [
+    {"name":"id","type":"integer","required":true,"primaryKey":true,"unique":true,"documentLink":false},
+    {"name":"code","type":"string","required":true,"primaryKey":false,"unique":true,"documentLink":false},
+    {"name":"nameAr","type":"string","required":true,"primaryKey":false,"unique":false,"documentLink":false},
+    {"name":"nameEn","type":"string","required":false,"primaryKey":false,"unique":false,"documentLink":false},
+    {"name":"symbol","type":"string","required":false,"primaryKey":false,"unique":false,"documentLink":false},
+    {"name":"precision","type":"integer","required":true,"primaryKey":false,"unique":false,"documentLink":false},
+    {"name":"active","type":"boolean","required":true,"primaryKey":false,"unique":false,"documentLink":false}
+  ],
+  "documentBindings": []
+}

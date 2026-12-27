@@ -1,0 +1,13 @@
+{
+  "workspace": "vouchers",
+  "ruleKey": "voucher.document-binding",
+  "consumers": [
+    {"resourceKind": "docs", "resourceId": "voucher-document"},
+    {"resourceKind": "records", "resourceId": "voucher-record"},
+    {"resourceKind": "reports", "resourceId": "voucher-report"},
+    {"resourceKind": "prints", "resourceId": "voucher-print"}
+  ],
+  "source": "data.db",
+  "table": "osm_rules",
+  "driftPolicy": "block-sensitive-run"
+}

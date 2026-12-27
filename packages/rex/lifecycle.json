@@ -1,0 +1,17 @@
+{
+  "packageId": "rex",
+  "sqliteDbRef": "packages/rex/data/rex.db",
+  "entityKeys": [],
+  "workspaceRegistry": {
+    "sourceFolder": "packages/rex/workspaces",
+    "workspaces": ["vouchers", "transfers", "customers"],
+    "resourceKinds": ["records", "reports", "docs", "printible"]
+  },
+  "appManifests": [
+    "packages/rex/apps/component-showcase/manifest.json"
+  ],
+  "entityBindings": {
+    "component-showcase": []
+  },
+  "externalAdapters": []
+}

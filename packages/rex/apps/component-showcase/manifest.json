@@ -1,0 +1,20 @@
+{
+  "id": "component-showcase",
+  "name": "Component Showcase",
+  "nameAr": "معرض المكوّنات",
+  "packageId": "rex",
+  "entry": "screens/portal.xaml",
+  "screens": [
+    {"id": "portal", "xaml": "screens/portal.xaml", "bindings": "screens/portal.bindings.json"},
+    {"id": "data-forms", "xaml": "screens/data-forms.xaml", "bindings": "screens/data-forms.bindings.json"},
+    {"id": "diagnostics-lab", "xaml": "screens/diagnostics-lab.xaml", "bindings": "screens/diagnostics-lab.bindings.json"}
+  ],
+  "modals": [
+    {"id": "form-modal", "xaml": "modals/form-modal.xaml"},
+    {"id": "attachments-sync-modal", "xaml": "modals/attachments-sync-modal.xaml"},
+    {"id": "inspector-modal", "xaml": "modals/inspector-modal.xaml"}
+  ],
+  "permissions": ["showcase.view"],
+  "bindings": "bindings",
+  "diagnostics": "diagnostics"
+}

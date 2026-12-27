@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تعريف كيان جديد - REX</title>
+  <link rel="stylesheet" href="/uisdk/components.css?v=20261227-1402">
+  <script src="/uisdk/runtime/entity-form.js?v=20261227-1402"></script>
+</head>
+<body class="uisdk-rtl uisdk-page-bg">
+<uisdk-layout-shell dir="rtl" persist-key="odex.entity-editor.layout" header-height="72" sidebar-width="280" sidebar-collapsed="false" status-height="32">
+  <header class="uisdk-layout-header uisdk-top-app-bar uisdk-sticky-header">
+    <h1 id="entityPageHeading" class="uisdk-typography">تعريف كيان في REX</h1>
+    <uisdk-button id="backToPackage" kind="secondary" button-type="button" label="الخلف"></uisdk-button>
+  </header>
+  <main class="uisdk-layout-content uisdk-page">
+    <form id="entityForm" class="uisdk-form">
+      <section class="uisdk-surface-card uisdk-content-card">
+        <div class="uisdk-section-header">
+          <h2 class="uisdk-typography">الهوية والتصنيف</h2>
+        </div>
+        <div class="uisdk-form-grid">
+          <uisdk-form-field label="مفتاح الكيان" required>
+            <uisdk-text-input control-id="entityKey" required pattern="[a-z][a-z0-9_]{1,63}" maxlength="64" autocomplete="off" placeholder="customer"></uisdk-text-input>
+          </uisdk-form-field>
+          <uisdk-form-field label="نوع الكيان">
+            <uisdk-select control-id="entityType"></uisdk-select>
+          </uisdk-form-field>
+          <uisdk-form-field label="مصدر البيانات" required>
+            <uisdk-text-input control-id="datasourceId" required placeholder="primary_db"></uisdk-text-input>
+          </uisdk-form-field>
+          <uisdk-form-field label="مفتاح التطبيق" required>
+            <uisdk-text-input control-id="appKey" required pattern="[a-z][a-z0-9_]{1,63}" placeholder="sales"></uisdk-text-input>
+          </uisdk-form-field>
+          <uisdk-form-field label="اسم الكيان" required>
+            <uisdk-text-input control-id="entityLabel" required maxlength="200" placeholder="العملاء"></uisdk-text-input>
+          </uisdk-form-field>
+          <uisdk-form-field label="الحالة">
+            <uisdk-select control-id="entityStatus"></uisdk-select>
+          </uisdk-form-field>
+          <uisdk-form-field label="التصنيف الأساسي">
+            <uisdk-text-input control-id="classification" placeholder="operational"></uisdk-text-input>
+          </uisdk-form-field>
+          <uisdk-form-field label="الكيان الأب">
+            <uisdk-text-input control-id="parentEntity" placeholder="organization"></uisdk-text-input>
+          </uisdk-form-field>
+          <uisdk-form-field id="contactKindWrap" label="تصنيف جهة الاتصال" hidden>
+            <uisdk-select control-id="contactKind"></uisdk-select>
+          </uisdk-form-field>
+        </div>
+      </section>
+
+      <section class="uisdk-surface-card uisdk-content-card">
+        <div class="uisdk-section-header">
+          <h2 class="uisdk-typography">خصائص الحقول</h2>
+          <uisdk-button id="addField" kind="secondary" button-type="button" label="إضافة حقل"></uisdk-button>
+        </div>
+        <div id="fields" class="uisdk-section-list"></div>
+      </section>
+
+      <section class="uisdk-surface-card uisdk-content-card">
+        <div class="uisdk-section-header">
+          <h2 class="uisdk-typography">الاستحقاقات</h2>
+          <uisdk-button id="addAccrual" kind="secondary" button-type="button" label="إضافة استحقاق"></uisdk-button>
+        </div>
+        <div id="accruals" class="uisdk-section-list"></div>
+      </section>
+
+      <section class="uisdk-surface-card uisdk-content-card">
+        <div class="uisdk-section-header">
+          <h2 class="uisdk-typography">روابط المستندات المؤثرة</h2>
+          <uisdk-button id="addBinding" kind="secondary" button-type="button" label="إضافة ربط"></uisdk-button>
+        </div>
+        <div id="bindings" class="uisdk-section-list"></div>
+      </section>
+
+      <section class="uisdk-surface-card uisdk-content-card">
+        <div class="uisdk-section-header">
+          <h2 class="uisdk-typography">صلاحيات الأدوار</h2>
+          <uisdk-button id="addRole" kind="secondary" button-type="button" label="إضافة دور"></uisdk-button>
+        </div>
+        <div id="roles" class="uisdk-section-list"></div>
+      </section>
+
+      <section id="reportSection" class="uisdk-surface-card uisdk-content-card" hidden>
+        <uisdk-form-field label="XSQL">
+          <uisdk-text-area control-id="xsql" dir="ltr" height="110px" placeholder="SELECT ..."></uisdk-text-area>
+        </uisdk-form-field>
+      </section>
+
+      <section id="postingSection" class="uisdk-surface-card uisdk-content-card" hidden>
+        <uisdk-form-field label="accrual_posting">
+          <uisdk-text-area control-id="postingJson" dir="ltr" height="110px"></uisdk-text-area>
+        </uisdk-form-field>
+      </section>
+
+      <section class="uisdk-surface-card uisdk-content-card">
+        <div class="uisdk-filter-toolbar">
+          <uisdk-button kind="primary" button-type="submit" label="إنشاء"></uisdk-button>
+          <uisdk-button id="download" kind="secondary" button-type="button" label="تنزيل" disabled></uisdk-button>
+          <uisdk-button id="copy" kind="secondary" button-type="button" label="نسخ" disabled></uisdk-button>
+        </div>
+        <p id="message" class="uisdk-field-error" role="status" aria-live="polite"></p>
+        <div class="uisdk-form-field uisdk-output-field">
+          <label class="uisdk-field-label" for="output">المخرج</label>
+          <textarea id="output" class="uisdk-control uisdk-output-control" dir="ltr" readonly spellcheck="false"></textarea>
+        </div>
+      </section>
+    </form>
+  </main>
+  <footer class="uisdk-layout-status"></footer>
+
+  <script>
+    let uiLocalization = { lang: "ar", dir: "rtl", messages: {} };
+    const fieldFallbackTranslations = {
+      field_key: "مفتاح الحقل",
+      column_ref: "مرجع العمود",
+      data_type: "نوع البيانات",
+      access: "الوصول",
+      reference_entity: "الكيان المرجعي",
+      options: "الخيارات",
+      default_value: "القيمة الافتراضية",
+      length: "الطول",
+      precision: "الدقة",
+      scale: "المقياس",
+      display_label: "اسم العرض",
+      display_order: "ترتيب العرض",
+      display_width: "عرض الحقل",
+      display_format: "تنسيق العرض",
+      source_header: "رأس المصدر",
+      transform_rule_ref: "مرجع قاعدة التحويل",
+      is_primary_key: "مفتاح أساسي",
+      is_derived: "مشتق",
+      required: "مطلوب",
+      unique: "فريد",
+      nullable: "يقبل null",
+      searchable: "قابل للبحث",
+      filterable: "قابل للتصفية",
+      display_visible: "ظاهر",
+      import_included: "ضمن الاستيراد",
+      accrual_key: "مفتاح الاستحقاق",
+      metric_kind: "نوع المقياس",
+      entry_kind: "نوع القيد",
+      label: "الاسم",
+      unit: "الوحدة",
+      currency_field_key: "مفتاح حقل العملة",
+      statement_template: "قالب البيان",
+      rules_ref: "مرجع القواعد",
+      document_key: "مفتاح المستند",
+      source_field_key: "مفتاح حقل المصدر",
+      direction: "الاتجاه",
+      role_key: "مفتاح الدور",
+      inherit: "يرث الصلاحيات"
+    };
+
+    function normalizeIdentifierFallback(identifier) {
+      return String(identifier)
+        .split(/[_.-]+/)
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" ");
+    }
+
+    function uiTranslate(key, context) {
+      const contextKey = context ? `${context}\u0004${key}` : key;
+      return uiLocalization.messages?.[contextKey]
+        ?? uiLocalization.messages?.[key]
+        ?? (context === "field" && uiLocalization.lang === "ar" ? fieldFallbackTranslations[key] : null)
+        ?? normalizeIdentifierFallback(key);
+    }
+
+    async function loadUiLocalization() {
+      const urlParams = new URLSearchParams(location.search);
+      const override = localStorage.getItem("odex_lang_override");
+      const lang = (urlParams.get("lang") || override || navigator.language || "ar")
+        .toLowerCase().split(/[-_]/)[0];
+      const pkg = (urlParams.get("packageId") || "rex").trim();
+      try {
+        const response = await fetch(`/api/localize?lang=${encodeURIComponent(lang)}&pkg=${encodeURIComponent(pkg)}`);
+        if (response.ok) uiLocalization = await response.json();
+      } catch {
+        uiLocalization = { lang, dir: lang === "ar" ? "rtl" : "ltr", messages: {} };
+      }
+      document.documentElement.lang = uiLocalization.lang || lang;
+      document.documentElement.dir = uiLocalization.dir || (lang === "ar" ? "rtl" : "ltr");
+      const backButton = document.getElementById("backToPackage");
+      if (backButton) backButton.setAttribute("label", uiTranslate("Back", "action"));
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        element.textContent = uiTranslate(
+          element.getAttribute("data-i18n"),
+          element.getAttribute("data-i18n-context") || undefined,
+        );
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+        element.placeholder = uiTranslate(element.getAttribute("data-i18n-placeholder"), "field");
+      });
+      window.UISDKTranslate = uiTranslate;
+      const entityTypeSelect = document.querySelector("uisdk-select[control-id='entityType']");
+      const entityStatusSelect = document.querySelector("uisdk-select[control-id='entityStatus']");
+      const contactKindSelect = document.querySelector("uisdk-select[control-id='contactKind']");
+      if (entityTypeSelect) {
+        entityTypeSelect.options = ["standard", "contact", "report", "accrual"].map((key) => [key, uiTranslate(key, "option")]);
+        entityTypeSelect.value = "standard";
+      }
+      if (entityStatusSelect) {
+        entityStatusSelect.options = ["active", "inactive", "locked", "archived"].map((key) => [key, uiTranslate(key, "option")]);
+        entityStatusSelect.value = "active";
+      }
+      if (contactKindSelect) {
+        contactKindSelect.options = ["customer", "supplier", "employee", "partner"].map((key) => [key, uiTranslate(key, "option")]);
+        contactKindSelect.value = "customer";
+      }
+      document.querySelectorAll("uisdk-select").forEach((select) => select.render());
+      updateEntityHeading();
+    }
+
+    function updateEntityHeading() {
+      const params = new URLSearchParams(location.search);
+      const activePkgName = (params.get("packageId") || "REX").trim() || "REX";
+      const activeMode = params.get("mode") || "create";
+      const activeEntityKey = (params.get("entityKey") || "").trim();
+      const headingEl = document.getElementById("entityPageHeading");
+      if (headingEl) {
+        headingEl.textContent = activeMode === "edit" && activeEntityKey
+          ? uiTranslate("Edit Entity {entity} in {pkg}").replace("{entity}", activeEntityKey).replace("{pkg}", activePkgName)
+          : uiTranslate("Define Entity in {pkg}").replace("{pkg}", activePkgName);
+      }
+      document.title = activeMode === "edit" && activeEntityKey
+        ? `${uiTranslate("Edit Entity")} ${activeEntityKey} - ${activePkgName}`
+        : `${uiTranslate("Define Entity")} - ${activePkgName}`;
+    }
+
+    const form = document.getElementById("entityForm");
+    const entityTypeSelect = document.querySelector("uisdk-select[control-id='entityType']");
+    const entityStatusSelect = document.querySelector("uisdk-select[control-id='entityStatus']");
+    const contactKindSelect = document.querySelector("uisdk-select[control-id='contactKind']");
+    if (entityTypeSelect?.tagName === "UISDK-SELECT") {
+      entityTypeSelect.options = ["standard", "contact", "report", "accrual"].map((key) => [key, uiTranslate(key, "option")]);
+      entityTypeSelect.value = "standard";
+    }
+    if (entityStatusSelect?.tagName === "UISDK-SELECT") {
+      entityStatusSelect.options = ["active", "inactive", "locked", "archived"].map((key) => [key, uiTranslate(key, "option")]);
+      entityStatusSelect.value = "active";
+    }
+    if (contactKindSelect?.tagName === "UISDK-SELECT") {
+      contactKindSelect.options = ["customer", "supplier", "employee", "partner"].map((key) => [key, uiTranslate(key, "option")]);
+      contactKindSelect.value = "customer";
+    }
+    const fieldsRoot = document.getElementById("fields");
+    const accrualsRoot = document.getElementById("accruals");
+    const bindingsRoot = document.getElementById("bindings");
+    const rolesRoot = document.getElementById("roles");
+    const output = document.getElementById("output");
+    const message = document.getElementById("message");
+    const exportButtons = [document.getElementById("download"), document.getElementById("copy")];
+    let lastExport = "";
+
+    function control(tag, className, value, options) {
+      let element;
+      if (tag === "input" && options === "checkbox") {
+        element = document.createElement("uisdk-checkbox");
+      } else if (tag === "input") {
+        element = document.createElement("uisdk-text-input");
+        element.setAttribute("input-type", options || "text");
+      } else if (tag === "select") {
+        element = document.createElement("uisdk-select");
+        element.options = options;
+      } else if (tag === "textarea") {
+        element = document.createElement("uisdk-text-area");
+      } else if (tag === "button") {
+        element = document.createElement("uisdk-button");
+        element.setAttribute("label", "");
+      } else {
+        element = document.createElement(tag);
+      }
+      if (className) element.className = className;
+      if (tag === "select") {
+        element.options = options;
+        element.value = value ?? "";
+      } else if (tag === "textarea") {
+        element.value = value ?? "";
+      } else if (tag !== "button") {
+        element.value = value ?? "";
+      }
+      return element;
+    }
+
+    function labeled(labelText, input, required = false) {
+      const wrap = document.createElement("uisdk-form-field");
+      wrap.setAttribute("label", labelText);
+      if (required) {
+        wrap.setAttribute("required", "");
+        input.setAttribute("required", "");
+      }
+      wrap.append(input);
+      return wrap;
+    }
+
+    function removeButton(root, row) {
+      const button = control("button", "uisdk-secondary-button", undefined);
+      button.setAttribute("kind", "secondary");
+      button.setAttribute("button-type", "button");
+      button.setAttribute("label", "إزالة");
+      button.addEventListener("click", () => row.remove());
+      root.append(button);
+    }
+
+    function addField(field) {
+      const value = field || {};
+      const row = document.createElement("div");
+      row.className = "uisdk-field-grid uisdk-surface-card uisdk-row-card field-row";
+      row.append(
+        labeled(uiTranslate("field_key", "field"), control("input", "field-key", value.field_key || ""), true),
+        labeled(uiTranslate("column_ref", "field"), control("input", "column-ref", value.column_ref || ""), true),
+        labeled(uiTranslate("data_type", "field"), control("select", "data-type", value.data_type || "text",
+          ["text", "integer", "decimal", "boolean", "date", "datetime", "time", "json", "select", "multi_select", "reference"].map((key) => [key, uiTranslate(key, "option")]))),
+        labeled(uiTranslate("access", "field"), control("select", "access", value.access || "read_write",
+          ["read", "read_write", "readonly"].map((key) => [key, uiTranslate(key, "option")]))),
+        labeled(uiTranslate("reference_entity", "field"), control("input", "reference-entity", value.reference_entity || "")),
+        labeled(uiTranslate("options", "field"), control("input", "options", (value.options || []).join(","))),
+        labeled(uiTranslate("default_value", "field"), control("input", "default-value",
+          value.default_value === undefined || value.default_value === null ? "" : String(value.default_value))),
+        labeled(uiTranslate("length", "field"), control("input", "length", value.length ?? "", "number")),
+        labeled(uiTranslate("precision", "field"), control("input", "precision", value.precision_scale?.precision ?? "", "number")),
+        labeled(uiTranslate("scale", "field"), control("input", "scale", value.precision_scale?.scale ?? "", "number")),
+        labeled(uiTranslate("display_label", "field"), control("input", "display-label", value.display_config?.label || "")),
+        labeled(uiTranslate("display_order", "field"), control("input", "display-order", value.display_config?.order ?? "", "number")),
+        labeled(uiTranslate("display_width", "field"), control("input", "display-width", value.display_config?.width ?? "", "number")),
+        labeled(uiTranslate("display_format", "field"), control("select", "display-format", value.display_config?.format || "plain",
+          ["plain", "number", "currency", "date", "datetime"].map((key) => [key, uiTranslate(key, "option")]))),
+        labeled(uiTranslate("source_header", "field"), control("input", "source-header", value.import_config?.source_header || "")),
+        labeled(uiTranslate("transform_rule_ref", "field"), control("input", "transform-rule-ref", value.import_config?.transform_rule_ref || "")),
+      );
+      for (const [className, labelText, checked] of [
+        ["primary", uiTranslate("is_primary_key", "field"), value.is_primary_key],
+        ["derived", uiTranslate("is_derived", "field"), value.is_derived],
+        ["required", uiTranslate("required", "field"), value.required],
+        ["unique", uiTranslate("unique", "field"), value.unique],
+        ["nullable", uiTranslate("nullable", "field"), value.nullable],
+        ["searchable", uiTranslate("searchable", "field"), value.searchable],
+        ["filterable", uiTranslate("filterable", "field"), value.filterable],
+        ["display-visible", uiTranslate("display_visible", "field"), value.display_config?.visible !== false],
+        ["import-included", uiTranslate("import_included", "field"), value.import_config?.included],
+      ]) {
+        const checkbox = control("input", className, undefined, "checkbox");
+        checkbox.checked = Boolean(checked);
+        const label = document.createElement("label");
+        label.className = "uisdk-check-row";
+        label.append(checkbox, document.createTextNode(labelText));
+        row.append(label);
+      }
+      removeButton(row, row);
+      fieldsRoot.append(row);
+    }
+
+    function addAccrual(value) {
+      const item = value || {};
+      const row = document.createElement("div");
+      row.className = "uisdk-field-grid uisdk-surface-card uisdk-row-card accrual-row";
+      row.append(
+        labeled(uiTranslate("accrual_key", "field"), control("input", "accrual-key", item.accrual_key || "")),
+        labeled(uiTranslate("metric_kind", "field"), control("select", "metric-kind", item.metric_kind || "quantitative",
+          ["financial", "quantitative", "temporal"].map((key) => [key, uiTranslate(key, "option")]))),
+        labeled(uiTranslate("label", "field"), control("input", "accrual-label", item.label || "")),
+        labeled(uiTranslate("unit", "field"), control("input", "unit", item.unit || "")),
+        labeled(uiTranslate("entry_kind", "field"), control("select", "entry-kind", item.entry_kind || "simple",
+          ["simple", "double", "compound"].map((key) => [key, uiTranslate(key, "option")]))),
+        labeled(uiTranslate("currency_field_key", "field"), control("input", "currency-field", item.currency_field_key || "")),
+        labeled(uiTranslate("statement_template", "field"), control("input", "statement-template", item.statement_template || "")),
+        labeled(uiTranslate("rules_ref", "field"), control("input", "rules-ref", item.rules_ref || "")),
+      );
+      const weight = control("input", "is-weight", undefined, "checkbox");
+      weight.checked = Boolean(item.is_weight);
+      const label = document.createElement("label");
+      label.className = "uisdk-check-row";
+      label.append(weight, document.createTextNode("مقياس وزن"));
+      row.append(label);
+      removeButton(row, row);
+      accrualsRoot.append(row);
+    }
+
+    function addBinding(value) {
+      const item = value || {};
+      const row = document.createElement("div");
+      row.className = "uisdk-field-grid uisdk-surface-card uisdk-row-card binding-row";
+      row.append(
+        labeled(uiTranslate("document_key", "field"), control("input", "document-key", item.document_key || "")),
+        labeled(uiTranslate("source_field_key", "field"), control("input", "source-field-key", item.source_field_key || "")),
+        labeled(uiTranslate("accrual_key", "field"), control("input", "binding-accrual-key", item.accrual_key || "")),
+        labeled(uiTranslate("direction", "field"), control("select", "direction", item.direction || "debit",
+          ["debit", "credit"].map((key) => [key, uiTranslate(key, "option")]))),
+        labeled(uiTranslate("entry_kind", "field"), control("select", "binding-entry-kind", item.entry_kind || "simple",
+          ["simple", "double", "compound"].map((key) => [key, uiTranslate(key, "option")]))),
+      );
+      const active = control("input", "active", undefined, "checkbox");
+      active.checked = item.active !== false;
+      const label = document.createElement("label");
+      label.className = "uisdk-check-row";
+      label.append(active, document.createTextNode("نشط"));
+      row.append(label);
+      removeButton(row, row);
+      bindingsRoot.append(row);
+    }
+
+    const roleActions = ["view", "create", "update_properties", "lock_unlock", "archive", "view_entitlements", "post_operations"];
+    function addRole(value) {
+      const item = value || {};
+      const row = document.createElement("div");
+      row.className = "uisdk-field-grid uisdk-surface-card uisdk-row-card role-row";
+      row.append(labeled(uiTranslate("role_key", "field"), control("input", "role-key", item.role_key || "")));
+      const inherit = control("input", "inherit", undefined, "checkbox");
+      inherit.checked = Boolean(item.inherit);
+      const inheritLabel = document.createElement("label");
+      inheritLabel.className = "uisdk-check-row";
+      inheritLabel.append(inherit, document.createTextNode(uiTranslate("inherit", "field")));
+      row.append(inheritLabel);
+      for (const action of roleActions) {
+        const checkbox = control("input", "permission", undefined, "checkbox");
+        checkbox.dataset.action = action;
+        checkbox.checked = Boolean(item.permissions && item.permissions[action]);
+        const label = document.createElement("label");
+        label.className = "uisdk-check-row";
+        label.append(checkbox, document.createTextNode(uiTranslate(action, "permission")));
+        row.append(label);
+      }
+      removeButton(row, row);
+      rolesRoot.append(row);
+    }
+
+    function readRows(root, selector, read) {
+      return [...root.querySelectorAll(selector)].map(read);
+    }
+
+    function managedContactFields() {
+      const definitions = [
+        { key: "id", label: "المعرّف", type: "text", primary: true, derived: true, required: true, unique: true, searchable: true, filterable: true },
+        { key: "full_name", label: "الاسم الكامل", type: "text", derived: true, required: true, searchable: true, filterable: true },
+        { key: "created_at", label: "تاريخ الإنشاء", type: "datetime", derived: true, required: true, filterable: true },
+        { key: "first_name", label: "الاسم الأول", required: true, searchable: true },
+        { key: "middle_name", label: "الاسم الأوسط" },
+        { key: "last_name", label: "اسم العائلة", required: true, searchable: true },
+        { key: "date_of_birth", label: "تاريخ الميلاد", type: "date", required: true },
+        { key: "age", label: "العمر", type: "integer", required: true },
+        { key: "gender", label: "الجنس", type: "select", required: true, options: ["female", "male", "non-binary", "prefer-not-to-say"] },
+        { key: "email", label: "البريد الإلكتروني", required: true, searchable: true },
+        { key: "phone_number", label: "رقم الهاتف", required: true },
+        { key: "street_address", label: "عنوان الشارع", required: true },
+        { key: "city", label: "المدينة", required: true },
+        { key: "state_or_province", label: "الولاية أو المحافظة", required: true },
+        { key: "postal_code", label: "الرمز البريدي", required: true },
+        { key: "country", label: "الدولة", required: true },
+        { key: "nationality", label: "الجنسية", required: true },
+        { key: "occupation", label: "المهنة", required: true },
+        { key: "company", label: "الشركة" },
+        { key: "is_active", label: "نشط", type: "boolean", default_value: true },
+      ];
+      return definitions.map((item) => {
+        const derived = Boolean(item.derived);
+        const required = Boolean(item.required);
+        return {
+          field_key: item.key, column_ref: item.key, access: derived ? "readonly" : "read_write",
+          is_primary_key: Boolean(item.primary), is_derived: derived, data_type: item.type || "text",
+          required, unique: Boolean(item.unique), nullable: !required,
+          searchable: Boolean(item.searchable), filterable: Boolean(item.filterable),
+          display_config: { label: item.label, visible: true },
+          ...(item.options ? { options: item.options } : {}),
+          ...(item.default_value !== undefined ? { default_value: item.default_value } : {}),
+        };
+      });
+    }
+
+    const params = new URLSearchParams(location.search);
+    const activePkgName = (params.get("packageId") || "REX").trim() || "REX";
+    const activeMode = params.get("mode") || "create";
+    const activeEntityKey = (params.get("entityKey") || "").trim();
+    updateEntityHeading();
+
+    document.getElementById("backToPackage")?.addEventListener("click", () => {
+      location.assign(`/core/${encodeURIComponent(activePkgName)}/edit`);
+    });
+
+    document.getElementById("addField").addEventListener("click", () => addField());
+    document.getElementById("addAccrual").addEventListener("click", () => addAccrual());
+    document.getElementById("addBinding").addEventListener("click", () => addBinding());
+    document.getElementById("addRole").addEventListener("click", () => addRole());
+    document.getElementById("entityType").addEventListener("change", (event) => {
+      const type = event.target.value;
+      document.getElementById("contactKindWrap").hidden = type !== "contact";
+      document.getElementById("reportSection").hidden = type !== "report";
+      document.getElementById("postingSection").hidden = type !== "accrual";
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      lastExport = "";
+      output.value = "";
+      exportButtons.forEach((button) => { button.disabled = true; });
+      if (!form.reportValidity()) return;
+
+      const entityType = document.getElementById("entityType").value;
+      let fieldError = "";
+      const fields = readRows(fieldsRoot, ".field-row", (row) => {
+        const value = (selector) => row.querySelector(selector).value.trim();
+        const checked = (selector) => row.querySelector(selector).checked;
+        const field = {
+          field_key: value(".field-key"),
+          column_ref: value(".column-ref"),
+          access: value(".access"),
+          is_primary_key: checked(".primary"),
+          is_derived: checked(".derived"),
+          data_type: value(".data-type"),
+          required: checked(".required"),
+          unique: checked(".unique"),
+          nullable: checked(".nullable"),
+          searchable: checked(".searchable"),
+          filterable: checked(".filterable"),
+        };
+        const rawDefault = value(".default-value");
+        if (rawDefault) {
+          const type = value(".data-type");
+          if (type === "integer" || type === "decimal") {
+            const parsed = Number(rawDefault);
+            if (!Number.isFinite(parsed)) fieldError = "القيمة الافتراضية يجب أن تكون رقمًا صالحًا.";
+            field.default_value = parsed;
+          } else if (type === "boolean") {
+            if (rawDefault !== "true" && rawDefault !== "false") {
+              fieldError = "القيمة الافتراضية للنوع boolean يجب أن تكون true أو false.";
+            }
+            field.default_value = rawDefault === "true";
+          } else {
+            field.default_value = rawDefault;
+          }
+        }
+        const ref = value(".reference-entity");
+        const options = value(".options").split(",").map((item) => item.trim()).filter(Boolean);
+        if (ref) field.reference_entity = ref;
+        if (options.length) field.options = options;
+        const length = value(".length"), precision = value(".precision"), scale = value(".scale");
+        if (length) field.length = Number(length);
+        if (precision || scale) {
+          if (!precision || !scale) fieldError = "أدخل precision وscale معًا.";
+          else field.precision_scale = { precision: Number(precision), scale: Number(scale) };
+        }
+        const display = {
+          label: value(".display-label"),
+          order: value(".display-order") ? Number(value(".display-order")) : undefined,
+          width: value(".display-width") ? Number(value(".display-width")) : undefined,
+          format: value(".display-format"),
+          visible: checked(".display-visible"),
+        };
+        if (display.label || display.order !== undefined || display.width !== undefined ||
+            display.format !== "plain" || !display.visible) field.display_config = display;
+        const importConfig = {
+          included: checked(".import-included"),
+          source_header: value(".source-header"),
+          transform_rule_ref: value(".transform-rule-ref"),
+        };
+        if (importConfig.included || importConfig.source_header || importConfig.transform_rule_ref) {
+          field.import_config = importConfig;
+        }
+        return field;
+      }).filter((field) => field.field_key || field.column_ref);
+
+      if (fieldError) {
+        message.textContent = fieldError;
+        return;
+      }
+      if (entityType === "contact") {
+        const managed = managedContactFields();
+        const managedKeys = new Set(managed.map((field) => field.field_key));
+        const custom = fields.filter((field) => !managedKeys.has(field.field_key));
+        fields.splice(0, fields.length, ...managed, ...custom);
+      }
+      if (fields.length === 0 || fields.some((field) => !field.field_key || !field.column_ref)) {
+        message.textContent = "أضف حقولًا مكتملة بمفاتيح وروابط أعمدة صحيحة.";
+        return;
+      }
+      if (new Set(fields.map((field) => field.field_key)).size !== fields.length ||
+          new Set(fields.map((field) => field.column_ref)).size !== fields.length) {
+        message.textContent = "مفاتيح الحقول وروابط الأعمدة يجب أن تكون فريدة.";
+        return;
+      }
+      if (fields.filter((field) => field.is_primary_key).length !== 1) {
+        message.textContent = "يجب تحديد مفتاح أساسي واحد فقط.";
+        return;
+      }
+
+      const accruals = readRows(accrualsRoot, ".accrual-row", (row) => {
+        const value = (selector) => row.querySelector(selector).value.trim();
+        const accrual = {
+          accrual_key: value(".accrual-key"), metric_kind: value(".metric-kind"),
+          entry_kind: value(".entry-kind"), statement_template: value(".statement-template"),
+          rules_ref: value(".rules-ref"), is_weight: row.querySelector(".is-weight").checked,
+        };
+        const label = value(".accrual-label"), unit = value(".unit"), currency = value(".currency-field");
+        if (label) accrual.label = label;
+        if (unit) accrual.unit = unit;
+        if (currency) accrual.currency_field_key = currency;
+        return accrual;
+      }).filter((item) => item.accrual_key);
+
+      const bindings = readRows(bindingsRoot, ".binding-row", (row) => ({
+        document_key: row.querySelector(".document-key").value.trim(),
+        source_field_key: row.querySelector(".source-field-key").value.trim(),
+        accrual_key: row.querySelector(".binding-accrual-key").value.trim(),
+        direction: row.querySelector(".direction").value,
+        entry_kind: row.querySelector(".binding-entry-kind").value,
+        active: row.querySelector(".active").checked,
+      })).filter((item) => item.document_key || item.source_field_key || item.accrual_key);
+
+      const rolePermissions = readRows(rolesRoot, ".role-row", (row) => ({
+        role_key: row.querySelector(".role-key").value.trim(),
+        inherit: row.querySelector(".inherit").checked,
+        permissions: Object.fromEntries([...row.querySelectorAll(".permission")].map((checkbox) => [
+          checkbox.dataset.action, checkbox.checked,
+        ])),
+      })).filter((item) => item.role_key);
+
+      const definition = {
+        entity_key: document.getElementById("entityKey").value.trim(),
+        entity_type: entityType,
+        datasource_id: document.getElementById("datasourceId").value.trim(),
+        app_key: document.getElementById("appKey").value.trim(),
+        label: document.getElementById("entityLabel").value.trim(),
+        status: document.getElementById("entityStatus").value,
+        classification: {
+          primary: document.getElementById("classification").value.trim(),
+          parent_entity: document.getElementById("parentEntity").value.trim(),
+        },
+        fields, accruals, document_impact_bindings: bindings, role_permissions: rolePermissions,
+      };
+      if (entityType === "contact") definition.contact_kind = document.getElementById("contactKind").value;
+      if (entityType === "report") {
+        const query = document.getElementById("xsql").value;
+        if (!query.trim()) {
+          message.textContent = "أدخل استعلام XSQL للتقرير.";
+          return;
+        }
+        definition.report = { xsql_query: query };
+      }
+      if (entityType === "accrual") {
+        const rawPosting = document.getElementById("postingJson").value.trim();
+        if (rawPosting) {
+          try {
+            definition.accrual_posting = JSON.parse(rawPosting);
+          } catch {
+            message.textContent = "تعريف accrual_posting ليس JSON صالحًا.";
+            return;
+          }
+        }
+      }
+
+      lastExport = JSON.stringify(definition, null, 2);
+      output.value = lastExport;
+      exportButtons.forEach((button) => { button.disabled = false; });
+      message.textContent = "تم إنشاء JSON. أكمل التحقق والحفظ عبر OSM CLI.";
+    });
+
+    document.getElementById("download").addEventListener("click", () => {
+      if (!lastExport) return;
+      const blob = new Blob([lastExport + "\n"], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = document.getElementById("entityKey").value.trim() + ".json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+    document.getElementById("copy").addEventListener("click", async () => {
+      if (!lastExport) return;
+      try {
+        await navigator.clipboard.writeText(lastExport);
+        message.textContent = "تم نسخ JSON.";
+      } catch {
+        message.textContent = "تعذر النسخ تلقائيًا؛ انسخ النص من مربع JSON.";
+      }
+    });
+
+    loadUiLocalization().finally(() => addField());
+  </script>
+</uisdk-layout-shell>
+</body>
+</html>

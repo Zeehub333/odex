@@ -1,0 +1,6 @@
+{
+  "status": "initialized",
+  "lastUpdatedAt": null,
+  "database": "rex.db",
+  "migrationStatus": "pending"
+}

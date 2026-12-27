@@ -1,0 +1,40 @@
+{
+  "id": "landing",
+  "titleAr": "المنصة الرئيسية",
+  "subtitleAr": "اختر التطبيق أو مساحة العمل للمتابعة",
+  "sections": [
+    {
+      "id": "applications",
+      "kind": "AppsGrid",
+      "titleAr": "التطبيقات"
+    },
+    {
+      "id": "workspaces",
+      "kind": "WorkspaceList",
+      "titleAr": "مساحات العمل",
+      "sources": [
+        "vouchers",
+        "transfers",
+        "customers"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "open-profile",
+      "kind": "NavActionItem",
+      "labelAr": "الملف الشخصي"
+    },
+    {
+      "id": "logout",
+      "kind": "SecondaryButton",
+      "labelAr": "تسجيل الخروج"
+    }
+  ],
+  "layout": {
+    "mode": "flow",
+    "anchor": "top-start",
+    "spacing": "space.md",
+    "radius": "radius.md"
+  }
+}

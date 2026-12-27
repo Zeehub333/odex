@@ -1,0 +1,12 @@
+{
+  "key": "core",
+  "nameAr": "الإعدادات العامة",
+  "tableName": "core_settings",
+  "fields": [
+    {"name":"id","type":"integer","required":true,"primaryKey":true,"unique":true,"documentLink":false},
+    {"name":"key","type":"string","required":true,"primaryKey":false,"unique":true,"documentLink":false},
+    {"name":"valueJson","type":"text","required":false,"primaryKey":false,"unique":false,"documentLink":false},
+    {"name":"updatedAt","type":"timestamp","required":false,"primaryKey":false,"unique":false,"documentLink":false}
+  ],
+  "documentBindings": []
+}

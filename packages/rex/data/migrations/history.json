@@ -1,0 +1,35 @@
+{
+  "package": "rex",
+  "history": [
+    {
+      "entityKey": "branch",
+      "checksum": "5a5e625b4cf3c896423d82b0025a6e1287395aa4793e472e698c028ec86d51a3",
+      "appliedAt": "2026-12-26T18:42:07Z"
+    },
+    {
+      "entityKey": "city",
+      "checksum": "06cb09ced160c04f47f94ba3440f1e931796bb6c37ed8e98897044e98f1015bd",
+      "appliedAt": "2026-12-26T18:42:07Z"
+    },
+    {
+      "entityKey": "company",
+      "checksum": "3e6c43fc8aba3310f8c87664f4a88e9d89ce2991bd136079632103c6a8a5d0b2",
+      "appliedAt": "2026-12-26T18:42:07Z"
+    },
+    {
+      "entityKey": "core",
+      "checksum": "bcc169ce69597d98e0ed68ffbe6b813e555ecea156baf20207ae2e88f2597727",
+      "appliedAt": "2026-12-26T18:42:07Z"
+    },
+    {
+      "entityKey": "country",
+      "checksum": "bb61ea55bf13d968e527d3fcef243d8fd6f0560ed0d243ecdc9dccf951e3559a",
+      "appliedAt": "2026-12-26T18:42:07Z"
+    },
+    {
+      "entityKey": "currency",
+      "checksum": "d25ebcefe551deb5bad1829e9e2dd67fd85440fbac9695fca82fc0be7b1a0b63",
+      "appliedAt": "2026-12-26T18:42:07Z"
+    }
+  ]
+}

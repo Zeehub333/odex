@@ -1,0 +1,1151 @@
+{
+  "category_policy": {
+    "LGC": {
+      "dynamic_source": "rules",
+      "fixed_entries": false
+    }
+  },
+  "entries": [
+    {
+      "code": "OSM-E001",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "go build",
+        "osm",
+        "failed to build",
+        "undefined",
+        "undefined:"
+      ],
+      "message_ar": "فشل تنفيذ أمر بناء أو مدير الحزم OSM.",
+      "hint_only": "تحقق من أمر OSM ومن ملف Go الذي ظهر في المخرجات.",
+      "resolution_ar": "افحص سطر الخطأ، وتحقق من صحة أمر الحزمة ومسار core، ثم شغل أمر البناء أو التحليل المناسب.",
+      "verify_step_ar": "نفّذ osm build core وتأكد من عدم ظهور OSM-E001."
+    },
+    {
+      "code": "OSM-W001",
+      "category": "OSM",
+      "kind": "warning",
+      "severity": "low",
+      "match_patterns": [
+        "warning",
+        "deprecated",
+        "deprecated package",
+        "deprecation"
+      ],
+      "message_ar": "تحذير يتعلق بترقية أو إهمال حزمة أو أمر OSM.",
+      "hint_only": "راجع الحزمة أو الأمر المحدد كمهمل.",
+      "resolution_ar": "افحص اسم الحزمة المهملة والإصدار البديل، وحدّث الاعتماد أو استدعاء الأمر دون حذف الوظائف المستخدمة.",
+      "verify_step_ar": "شغّل osm analyze core وتأكد أن التحذير لم يعد يظهر."
+    },
+    {
+      "code": "OSM-E002",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "module not found",
+        "cannot find module",
+        "missing module",
+        "go.mod not found"
+      ],
+      "message_ar": "تعذر العثور على ملف الوحدة أو الاعتماد المطلوب.",
+      "hint_only": "تحقق من go.mod ومن وجود الحزمة المثبتة.",
+      "resolution_ar": "افحص مسار الوحدة ومفتاح الاعتماد، ثبّت الاعتماد، ثم نظّف ذاكرة الحزم وأعد البناء.",
+      "verify_step_ar": "نفّذ osm install-packages ثم osm build core."
+    },
+    {
+      "code": "OSM-W002",
+      "category": "OSM",
+      "kind": "warning",
+      "severity": "medium",
+      "match_patterns": [
+        "unused module",
+        "unused dependency",
+        "indirect"
+      ],
+      "message_ar": "يوجد اعتماد غير مستخدم أو غير مباشر.",
+      "hint_only": "راجع اعتماديات المشروع قبل التنظيف.",
+      "resolution_ar": "حلّل الاستيرادات الفعلية، أزل الاعتماد غير الضروري فقط، وتحقق من أن الإصدارات تبقى متوافقة.",
+      "verify_step_ar": "أعد بناء core وتأكد من عدم تغيير سلوك التطبيق."
+    },
+    {
+      "code": "OSM-E003",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "package already exists",
+        "already registered",
+        "duplicate package"
+      ],
+      "message_ar": "تكرر تسجيل اسم حزمة موجودة مسبقًا.",
+      "hint_only": "افحص سجل الحزم والاسم المستخدم.",
+      "resolution_ar": "تأكد من عدم وجود الحزمة في السجل؛ عدّل الاسم أو حدّث الحزمة بالحالة والحقول الصحيحة بدل إنشاء نسخة مكررة.",
+      "verify_step_ar": "نفّذ list-packages وتحقق أن اسم الحزمة يظهر مرة واحدة."
+    },
+    {
+      "code": "OSM-E004",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "package not found",
+        "unknown package",
+        "missing package"
+      ],
+      "message_ar": "تمت الإشارة إلى حزمة غير مسجلة.",
+      "hint_only": "تحقق من packageId واسم الحزمة.",
+      "resolution_ar": "أضف الحزمة أو صحح المعرّف المرتبط بالتطبيق، ثم أعد قراءة سجل الحزم.",
+      "verify_step_ar": "نفّذ list-packages وتأكد أن packageId موجود."
+    },
+    {
+      "code": "OSM-E005",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "application already exists",
+        "duplicate app"
+      ],
+      "message_ar": "يوجد تطبيق مسجل بهذا الاسم أو المعرّف.",
+      "hint_only": "تحقق من تعريف التطبيقات وسجل OSM.",
+      "resolution_ar": "حدّث التطبيق الموجود أو اختر معرّفًا فريدًا؛ لا تنشئ نسخة مكررة لنفس التطبيق.",
+      "verify_step_ar": "نفّذ list-apps وتأكد أن المعرّف فريد."
+    },
+    {
+      "code": "OSM-E006",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "application not found",
+        "unknown app",
+        "missing app"
+      ],
+      "message_ar": "التطبيق المطلوب غير موجود في السجل.",
+      "hint_only": "راجع اسم التطبيق وملف manifest.",
+      "resolution_ar": "تحقق من مسار التطبيق وأعد تسجيله عبر الأمر المعتمد، ثم راجع list-apps.",
+      "verify_step_ar": "نفّذ read-app <name> وتأكد من إرجاعه."
+    },
+    {
+      "code": "OSM-E007",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "database not found",
+        "unknown db",
+        "missing database"
+      ],
+      "message_ar": "تعذر إيجاد قاعدة البيانات المسجلة.",
+      "hint_only": "راجع اسم قاعدة البيانات وحقل السجل.",
+      "resolution_ar": "تحقق من إعدادات engine وhost وport واسم instant، ثم أعد إنشاء أو تحديث سجل DB المعتمد.",
+      "verify_step_ar": "نفّذ list-dbs ثم test-db <dbname>."
+    },
+    {
+      "code": "OSM-E008",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "database unreachable",
+        "connection refused",
+        "dial tcp",
+        "timeout"
+      ],
+      "message_ar": "تعذر الاتصال بخادم قاعدة البيانات.",
+      "hint_only": "تحقق من الشبكة والمنفذ وبيانات الاتصال.",
+      "resolution_ar": "افحص host وport وحالة الخدمة والجدار الناري؛ تحقق من credential فقط دون نشرها في السجل أو اللوج.",
+      "verify_step_ar": "نفّذ test-db <dbname> وانتظر نتيجة reachable."
+    },
+    {
+      "code": "OSM-E009",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "invalid credentials",
+        "authentication failed",
+        "access denied",
+        "login failed"
+      ],
+      "message_ar": "فشلت مصادقة قاعدة البيانات أو الاعتماديات.",
+      "hint_only": "راجع اسم المستخدم والصلاحيات دون كشف السر.",
+      "resolution_ar": "تحقق من حساب DB وصلاحياته والتشفير والمنفذ؛ عيّن الاعتماد الآمن وأعد الاختبار.",
+      "verify_step_ar": "نفّذ test-db <dbname> وراجع النتيجة دون طباعة كلمة المرور."
+    },
+    {
+      "code": "OSM-E010",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "invalid port",
+        "bad port",
+        "port out of range"
+      ],
+      "message_ar": "قيمة المنفذ غير صالحة.",
+      "hint_only": "استخدم رقم منفذ صحيح من 1 إلى 65535.",
+      "resolution_ar": "صحح --port إلى رقم فعلي ومتاح، وتحقق من تعارض المنفذ مع خدمات أخرى.",
+      "verify_step_ar": "نفّذ osm run --port <port> وتأكد من بدء الاستماع."
+    },
+    {
+      "code": "OSM-E011",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "host is required",
+        "invalid host",
+        "host not configured"
+      ],
+      "message_ar": "عنوان المضيف غير مضبوط أو غير صالح.",
+      "hint_only": "تحقق من host أو قيمة bind.",
+      "resolution_ar": "عيّن host صالحًا مثل 127.0.0.1 أو عنوان الشبكة، وتأكد أن السياسة تسمح بالاتصال.",
+      "verify_step_ar": "نفّذ الأمر بالمضيف الجديد وتحقق من الاستجابة."
+    },
+    {
+      "code": "OSM-E012",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "registry corrupted",
+        "invalid registry",
+        "registry parse",
+        "osm.json"
+      ],
+      "message_ar": "سجل OSM تالف أو غير قابل للتحليل.",
+      "hint_only": "افحص ملف سجل osm.json وصيغته JSON.",
+      "resolution_ar": "احتفظ بنسخة من السجل، تحقق من JSON، واستعد من النسخة المعتمدة أو أعد بناء السجل عبر OSM.",
+      "verify_step_ar": "نفّذ list-packages وتحقق من قراءة السجل دون أخطاء."
+    },
+    {
+      "code": "OSM-W003",
+      "category": "OSM",
+      "kind": "warning",
+      "severity": "low",
+      "match_patterns": [
+        "empty registry",
+        "no packages",
+        "no applications"
+      ],
+      "message_ar": "السجل لا يحتوي حزم أو تطبيقات مسجلة.",
+      "hint_only": "تحقق مما إذا كان المشروع جديدًا.",
+      "resolution_ar": "أضف الحزم والتطبيقات المطلوبة عبر الأوامر المعتمدة، ثم راجع القوائم النهائية.",
+      "verify_step_ar": "نفّذ list-packages وlist-apps وتأكد من ظهور الموارد المتوقعة."
+    },
+    {
+      "code": "OSM-E013",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "name is required",
+        "missing name",
+        "name cannot be empty"
+      ],
+      "message_ar": "اسم المورد أو الحزمة مطلوب.",
+      "hint_only": "أدخل الاسم المسمى كمعامل أو موضعية.",
+      "resolution_ar": "مرّر اسمًا غير فارغ وفريدًا، وتحقق من عدم وجود مسافات أو أحرف غير مدعومة حسب القاعدة.",
+      "verify_step_ar": "نفّذ الأمر مجددًا بالاسم وتأكد من اكتمال العملية."
+    },
+    {
+      "code": "OSM-E014",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "invalid flag",
+        "unknown flag",
+        "flag provided"
+      ],
+      "message_ar": "تم تمرير خيار غير معروف إلى أمر OSM.",
+      "hint_only": "راجع خيارات الأمر المدرجة في usage.",
+      "resolution_ar": "افحص التهجئة وقيمة الخيار المطلوبة، واحذف الخيارات غير المدعومة أو أضفها لواجهة الأمر المحددة.",
+      "verify_step_ar": "نفّذ osm --help وتطابق الأمر والخيارات."
+    },
+    {
+      "code": "OSM-E015",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "invalid JSON",
+        "json marshal",
+        "json unmarshal",
+        "bad json"
+      ],
+      "message_ar": "تعذر تحليل أو إنشاء JSON للتعريف أو السجل.",
+      "hint_only": "تحقق من الاقتباسات والفواصل وأنواع الحقول.",
+      "resolution_ar": "حلل الملف أو السلسلة بمتحقق JSON، صحح البنية والأنواع، ثم أعد حفظه من مصدره المعتمد.",
+      "verify_step_ar": "افتح الملف بمتحقق JSON وتأكد من صحته قبل تشغيل OSM."
+    },
+    {
+      "code": "OSM-W004",
+      "category": "OSM",
+      "kind": "warning",
+      "severity": "medium",
+      "match_patterns": [
+        "package in use",
+        "cannot remove package",
+        "dependency in use"
+      ],
+      "message_ar": "الحزمة مستخدمة بواسطة مورد آخر ولا تُزال مباشرة.",
+      "hint_only": "ابحث عن التطبيقات التي تعتمد على الحزمة.",
+      "resolution_ar": "أزل أو حدّث التطبيقات المرتبطة أولًا، ثم نفذ حذف الحزمة بعد التأكد من عدم فقدان اعتماد مطلوب.",
+      "verify_step_ar": "نفّذ read-package <name> وتحقق من عدم ارتباط مورد نشط بها."
+    },
+    {
+      "code": "OSM-E016",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "workspace not found",
+        "missing workspace",
+        "workspace path"
+      ],
+      "message_ar": "مسار workspace للتطبيق أو التقرير غير موجود.",
+      "hint_only": "تحقق من workspaces ومسار التعريف.",
+      "resolution_ar": "أنشئ المسار المعتمد أو صحح معرف workspace، وأكد أن OSM يضيف التعريف إلى المستودع الوحيد.",
+      "verify_step_ar": "افحص المسار ثم نفّذ قراءة المورد من OSM."
+    },
+    {
+      "code": "OSM-E017",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "report schema invalid",
+        "invalid report",
+        "report validation"
+      ],
+      "message_ar": "تعريف التقرير لا يطابق مخططه المسبق.",
+      "hint_only": "افحص حقول Report وReferences وBindings.",
+      "resolution_ar": "قارن التعريف بالمخطط المعتمد، صحح الحقول المفقودة أو الأنواع، ثم نفّذ التحقق المسبق.",
+      "verify_step_ar": "نفّذ osm analyze أو تحديث التقرير وتأكد من خلوه من أخطاء المخطط."
+    },
+    {
+      "code": "OSM-E018",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "model schema invalid",
+        "invalid model",
+        "entity validation"
+      ],
+      "message_ar": "تعريف النموذج أو الكيان غير صالح.",
+      "hint_only": "راجع حقول النموذج والعلاقات وأنواعها.",
+      "resolution_ar": "صحح أسماء الحقول والعلاقات والأنواع مع المخطط المعتمد، ثم أعد فحص النموذج قبل الحفظ.",
+      "verify_step_ar": "نفّذ التحقق وقراءة النموذج وتأكد من اكتمال التعريف."
+    },
+    {
+      "code": "OSM-W005",
+      "category": "OSM",
+      "kind": "warning",
+      "severity": "medium",
+      "match_patterns": [
+        "reindex recommended",
+        "index stale",
+        "incremental index"
+      ],
+      "message_ar": "الفهرس قد يكون قديمًا ويتطلب إعادة فهرسة.",
+      "hint_only": "افحص حالة Index Compiler والتحديث التفاضلي.",
+      "resolution_ar": "نفّذ إعادة فهرسة كاملة فقط عند فشل التحديث التفاضلي أو تغير مخطط العمل، ثم تحقق من سلامة الفهرس.",
+      "verify_step_ar": "نفّذ فحص سلامة الفهرس وأعد استعلامًا معروفًا."
+    },
+    {
+      "code": "OSM-E019",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "permission denied",
+        "access denied",
+        "unauthorized"
+      ],
+      "message_ar": "لا تمتلك العملية صلاحية كافية للتنفيذ أو الكتابة.",
+      "hint_only": "راجع صلاحيات نظام الملفات أو الحساب.",
+      "resolution_ar": "تحقق من صلاحيات المجلد والحساب، وامنح أقل صلاحيات لازمة دون رفع الخصوصية بشكل عام.",
+      "verify_step_ar": "أعد الأمر وتحقق من اكتمال الملف المطلوب."
+    },
+    {
+      "code": "OSM-E020",
+      "category": "OSM",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "path traversal",
+        "unsafe path",
+        "invalid path"
+      ],
+      "message_ar": "تم اكتشاف مسار غير آمن أو خارج نطاق المشروع.",
+      "hint_only": "لا تستخدم مسارات مرشحة أو متغيرة غير مصادقة.",
+      "resolution_ar": "حوّل المسار إلى مرجع معتمد داخل المشروع، امنع .. والروابط الخارجية، وأعد تنفيذ العملية.",
+      "verify_step_ar": "نفّذ الأداة في مسار المشروع وتأكد من عدم الخروج منه."
+    },
+    {
+      "code": "UI-E001",
+      "category": "UI",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "TS2304",
+        "Cannot find name",
+        "syntax error",
+        "unexpected token",
+        "unknown component"
+      ],
+      "message_ar": "يوجد خطأ بنيوي أو اسم غير معرف في واجهة TypeScript أو XAML.",
+      "hint_only": "راجع الاسم والمكوّن والاستيراد والوسم.",
+      "resolution_ar": "قارن الاسم بالمكوّن المصدر أو الاستيراد الصحيح، أصلح الإملاء أو الوسم، ثم نفّذ فحص النوع.",
+      "verify_step_ar": "نفّذ osm analyze uisdk وتأكد من اختفاء TS2304 أو syntax error."
+    },
+    {
+      "code": "UI-W001",
+      "category": "UI",
+      "kind": "warning",
+      "severity": "medium",
+      "match_patterns": [
+        "unknown attribute",
+        "extra prop",
+        "dynamic prop",
+        "flexible property"
+      ],
+      "message_ar": "ظهرت خاصية إضافية خارج العقد الأساسي.",
+      "hint_only": "المكوّن يستمر في الوضع المرن؛ راجع الخاصية الجديدة.",
+      "resolution_ar": "افحص إن كانت الخاصية مقصودة، وسجّلها في العقد أو Mixins إذا كانت مشتركة، أو اتركها dynamic prop موثقة.",
+      "verify_step_ar": "أعد الفحص وتأكد أن الخاصية تظهر ضمن data-prop-* ولا توقف الصفحة."
+    },
+    {
+      "code": "UI-E002",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "TS2339",
+        "does not exist on type",
+        "property does not exist"
+      ],
+      "message_ar": "خاصية غير موجودة في النوع أو عقد المكوّن.",
+      "hint_only": "راجع اسم الخاصية ونوع الكائن.",
+      "resolution_ar": "افحص interface أو spec، صحح الاسم أو أضف الخاصية إلى Mixins/Contract ثم أعد الفحص.",
+      "verify_step_ar": "نفّذ osm analyze uisdk وتأكد من اختفاء TS2339."
+    },
+    {
+      "code": "UI-E003",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "TS2322",
+        "not assignable",
+        "type mismatch"
+      ],
+      "message_ar": "قيمة الخاصية لا تطابق النوع المتوقع.",
+      "hint_only": "قارن نوع القيمة ونوع الخاصية.",
+      "resolution_ar": "تطبع القيمة إلى النوع المتوقع أو صحح contract والسياق، وتجنب التحويل الخفي غير المطلوب.",
+      "verify_step_ar": "نفّذ فحص UISDK وتأكد من اختفاء TS2322."
+    },
+    {
+      "code": "UI-E004",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "mismatched tag",
+        "closing tag",
+        "tag mismatch"
+      ],
+      "message_ar": "وسوم XAML أو XML غير متطابقة.",
+      "hint_only": "راجع فتح وإغلاق الوسم وبنية self-closing.",
+      "resolution_ar": "قارن كل وسم افتتاحي بإغلاقه، أصلح nesting، واستخدم بنية self-closing الصحيحة للمكوّنات المنفردة.",
+      "verify_step_ar": "حلل XAML مجددًا وتأكد من اكتمال شجرة المكوّنات."
+    },
+    {
+      "code": "UI-E005",
+      "category": "UI",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "innerHTML",
+        "unsafe html",
+        "unsafe binding",
+        "javascript:"
+      ],
+      "message_ar": "تم اكتشاف محاولة حقن HTML أو تعبير غير آمن.",
+      "hint_only": "لا تستخدم HTML خامًا أو eval.",
+      "resolution_ar": "استبدل innerHTML بعقد عناصر دلالية وطبق escape_xml للبيانات، واحذف السكربتات أو URL الخطرة.",
+      "verify_step_ar": "نفّذ فحص المصدر وتأكد من عدم وجود innerHTML أو javascript:"
+    },
+    {
+      "code": "UI-W002",
+      "category": "UI",
+      "kind": "warning",
+      "severity": "medium",
+      "match_patterns": [
+        "unresolved binding",
+        "binding unresolved",
+        "{{",
+        "}}"
+      ],
+      "message_ar": "تعذر حل binding أو تعبير Jinja بالكامل.",
+      "hint_only": "افحص سياق البيانات واسم المتغير.",
+      "resolution_ar": "تحقق من مفتاح السياق، استخدم default عند غياب القيمة، وتأكد أن الفلتر مسموح.",
+      "verify_step_ar": "أعد الترجمة وتأكد من زوال W001 unresolved binding."
+    },
+    {
+      "code": "UI-E006",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "unallowed jinja",
+        "jinja error",
+        "unsupported filter",
+        "macro error"
+      ],
+      "message_ar": "تعليق Jinja أو فلتر غير مدعوم.",
+      "hint_only": "راجع syntax واسم الفلتر.",
+      "resolution_ar": "استخدم فقط if/for/macros والفلترز المعتمدة escape_xml وformat_num وdefault وjson، وتصحح البنية.",
+      "verify_step_ar": "أعد render template وتأكد من عدم وجود unresolved syntax."
+    },
+    {
+      "code": "UI-E007",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "duplicate component export",
+        "duplicate export",
+        "duplicate UISDK"
+      ],
+      "message_ar": "يوجد تصدير مكرر لمكوّن UISDK.",
+      "hint_only": "تحقق من components/index.ts والتصديرات.",
+      "resolution_ar": "أبق التصدير في مصدر واحد، أزل نسخة index المكررة، وتحقق من اسم المكوّن المصدر في Manifest.",
+      "verify_step_ar": "نفّذ osm build uisdk وتأكد من عدم ظهور duplicate export."
+    },
+    {
+      "code": "UI-E008",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "contract missing",
+        "missing contract",
+        "contract not found"
+      ],
+      "message_ar": "تعذر العثور على عقد المكوّن من UISDK.",
+      "hint_only": "راجع kind وexport المصدر.",
+      "resolution_ar": "تأكد أن العقد موجود في UISDK_DEFAULT_SPECS وأنه مصدّر دون تسجيل يدوي في Shell.",
+      "verify_step_ar": "نفّذ المراجعة في ContractIntrospector وتأكد من ظهور Mapped kind."
+    },
+    {
+      "code": "UI-W003",
+      "category": "UI",
+      "kind": "warning",
+      "severity": "medium",
+      "match_patterns": [
+        "deprecated prop",
+        "legacy prop",
+        "old property"
+      ],
+      "message_ar": "خاصية قديمة مستخدمة في مكوّن حديث.",
+      "hint_only": "راجع Prop البديلة في العقد.",
+      "resolution_ar": "حدد الخاصية المستبدلة في المواصفة وحدّث الشاشة تدريجيًا إلى الاسم الجديد مع الحفاظ على توافق المرن مؤقتًا.",
+      "verify_step_ar": "أعد التحليل وتأكد من اختفاء التحذير بعد التحديث."
+    },
+    {
+      "code": "UI-E009",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "layout lock conflict",
+        "lockAspect",
+        "aspectRatio",
+        "resizableEdges"
+      ],
+      "message_ar": "قواعد التخطيط الحر متعارضة.",
+      "hint_only": "راجع aspectRatio وlockAspect وresizableEdges.",
+      "resolution_ar": "أزل lockAspect إذا لا يوجد aspectRatio، أو اجعل resizable متاحًا وأثبت الحواف المتناسقة.",
+      "verify_step_ar": "نفّذ validateComponentLayout وتأكد من valid=true."
+    },
+    {
+      "code": "UI-E010",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "negative z-index",
+        "negative zIndex",
+        "zIndex < 0"
+      ],
+      "message_ar": "قيمة zIndex سالبة في طبقة عائمة.",
+      "hint_only": "ضبط zIndex على قيمة صفر أو موجبة.",
+      "resolution_ar": "عيّن zIndex إلى 0 أو رقم موجب، وحدد ترتيب الطبقات داخل العرض بدل القيم السالبة.",
+      "verify_step_ar": "نفّذ validateComponentLayout وتأكد من عدم وجود zIndex negative."
+    },
+    {
+      "code": "UI-E011",
+      "category": "UI",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "clip with scroll",
+        "clip conflict",
+        "scrollAxis"
+      ],
+      "message_ar": "تم تعيين Clip وتفعيل Scroll في الوقت نفسه.",
+      "hint_only": "اختر clipping أو scroll axis لا كلاهما.",
+      "resolution_ar": "أغلق Clip أو اجعل scrollAxis none حسب المقصود، ثم راجع overflow في Layout.",
+      "verify_step_ar": "نفّذ validator وتأكد من اكتمال قاعدة overflow."
+    },
+    {
+      "code": "UI-E012",
+      "category": "UI",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "flow draggable",
+        "draggable flow",
+        "position mode conflict"
+      ],
+      "message_ar": "مكوّن قابل للسحب يستخدم وضع flow غير مناسب.",
+      "hint_only": "غيّر positioning mode إلى grid أو absolute.",
+      "resolution_ar": "اضبط mode إلى grid أو absolute أو sticky بحسب المقصود، وافعل draggable داخل وضع قابل للموضع.",
+      "verify_step_ar": "نفّذ التحقق وتأكد من توافق draggable وpositioning."
+    },
+    {
+      "code": "UI-W004",
+      "category": "UI",
+      "kind": "warning",
+      "severity": "low",
+      "match_patterns": [
+        "missing a11y",
+        "aria label",
+        "keyboard"
+      ],
+      "message_ar": "قد يفتقد المكوّن إلى وصف إمكانية وصول أو keyboard behavior.",
+      "hint_only": "راجع a11y label وlive وkeyboard.",
+      "resolution_ar": "أضف ariaLabel أو labelKey وkeyboard mode المناسب، وتحقق من قابلية التنقل باللوحة.",
+      "verify_step_ar": "افحص accessibility tree وتأثير Tab والـscreen reader."
+    },
+    {
+      "code": "UI-W005",
+      "category": "UI",
+      "kind": "warning",
+      "severity": "low",
+      "match_patterns": [
+        "missing telemetry",
+        "telemetry disabled"
+      ],
+      "message_ar": "Telemetry للمكوّن غير مفعل أو غير معرف.",
+      "hint_only": "لا تطبق قياسات حساسة بدون موافقة.",
+      "resolution_ar": "حدد eventPrefix والـmetrics المصرح بها، وافعل telemetry فقط للبيانات غير الحساسة.",
+      "verify_step_ar": "راقب الأحداث المسموح بها وتأكد من عدم تسريب قيم حساسة."
+    },
+    {
+      "code": "UI-E013",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "slot required",
+        "missing slot",
+        "required slot"
+      ],
+      "message_ar": "Slot إلزامي غير ممرر للمكوّن.",
+      "hint_only": "راجع slots في العقد واسمها.",
+      "resolution_ar": "أضف المحتوى المطلوب للـslot أو اجعل الحقل اختياريًا في عقد المصدر إذا كان فعلاً غير إلزامي.",
+      "verify_step_ar": "أعد render المكوّن وتأكد من ظهور المحتوى في slot."
+    },
+    {
+      "code": "UI-E014",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "invalid breakpoint",
+        "breakpoint invalid",
+        "breakpoint conflict"
+      ],
+      "message_ar": "تعريف breakpoint أو responsive غير صالح.",
+      "hint_only": "راجع sm/md/lg/xl وقيمها.",
+      "resolution_ar": "استخدم أسماء breakpoints المعتمدة، وثبت القيم ترتيبًا تصاعديًا وتجنب overrides المتعارضة.",
+      "verify_step_ar": "نفّذ layout validation وتأكد من عدم وجود breakpoint غير صالح."
+    },
+    {
+      "code": "UI-E015",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "invalid spacing token",
+        "unknown token",
+        "token not found"
+      ],
+      "message_ar": "رمز مسافة أو radius غير معرف.",
+      "hint_only": "تحقق من margin/padding/gap/radius tokens.",
+      "resolution_ar": "استخدم رموز Token المعتمدة مثل space.* وradius.*، وأضف الرمز إلى Design System قبل استخدامه.",
+      "verify_step_ar": "نفّذ style translation وتأكد أن CSS Variable يحتوي token معروفًا."
+    },
+    {
+      "code": "UI-E016",
+      "category": "UI",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "invalid direction",
+        "direction conflict",
+        "rtl ltr"
+      ],
+      "message_ar": "اتجاه النص أو التخطيط غير صالح.",
+      "hint_only": "استخدم rtl أو ltr فقط.",
+      "resolution_ar": "صحح dir/locale إلى rtl أو ltr، وتحقق من موضع anchors وRTL/XAML الناتج.",
+      "verify_step_ar": "افحص data-ui-dir وأثر التخطيط في المتصفح."
+    },
+    {
+      "code": "UI-E017",
+      "category": "UI",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "invalid locale",
+        "locale unsupported"
+      ],
+      "message_ar": "لغة locale غير مدعومة في العقد.",
+      "hint_only": "استخدم ar أو en حسب المواصفة.",
+      "resolution_ar": "حول locale إلى ar أو en، أو وسع قائمة اللغة في contracts بشكل موحد وليس داخل المكوّن.",
+      "verify_step_ar": "نفّذ التحقق وتأكد من وجود locale مسموح."
+    },
+    {
+      "code": "UI-E018",
+      "category": "UI",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "invalid tone",
+        "unknown tone",
+        "tone invalid"
+      ],
+      "message_ar": "قيمة tone غير معرفة في الـmixins.",
+      "hint_only": "استخدم primary/success/warning/danger/neutral.",
+      "resolution_ar": "صحح tone إلى قيمة معتمدة أو أضف Tone جديدًا في UISDK Contract قبل استخدامه.",
+      "verify_step_ar": "نفّذ build uisdk وتأكد من عدم وجود نوع Tone غير صالح."
+    },
+    {
+      "code": "UI-E019",
+      "category": "UI",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "invalid size",
+        "unknown size",
+        "size invalid"
+      ],
+      "message_ar": "قيمة حجم المكوّن غير صالحة.",
+      "hint_only": "استخدم small أو medium أو large.",
+      "resolution_ar": "صحح size إلى قيمة مقيدة، وإذا كان التصميم يحتاج حجمًا آخر فوسّع Contract فقط.",
+      "verify_step_ar": "نفّذ UISDK build وتأكد من مطابقة Union size."
+    },
+    {
+      "code": "UI-E020",
+      "category": "UI",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "invalid emphasis",
+        "unknown emphasis",
+        "emphasis invalid"
+      ],
+      "message_ar": "وضع emphasis غير مدعوم.",
+      "hint_only": "استخدم solid أو outline أو ghost.",
+      "resolution_ar": "صحح قيمة emphasis إلى النوع المعتمد وحدث المكوّن وفق Mixins الموحدة.",
+      "verify_step_ar": "نفّذ فحص spec وتأكد من اكتمال القيمة."
+    },
+    {
+      "code": "UNC-E001",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "TypeError",
+        "ReferenceError",
+        "UnhandledPromiseRejection",
+        "Uncaught",
+        "Promise rejection"
+      ],
+      "message_ar": "حدث خطأ غير معالج في المتصفح.",
+      "hint_only": "راجع الـstack trace ونقطة الاستدعاء أو Promise.",
+      "resolution_ar": "افحص القيمة والحالة التي سببت الاستثناء، عالج الوصول أو الرفض في المصدر، وتحقق من عدم وجود Promise بلا catch.",
+      "verify_step_ar": "كرر السيناريو وتأكد من اختفاء خطأ UNC-E001 في error tap."
+    },
+    {
+      "code": "UNC-W001",
+      "category": "UNC",
+      "kind": "warning",
+      "severity": "medium",
+      "match_patterns": [
+        "console warning",
+        "deprecation warning",
+        "browser warning"
+      ],
+      "message_ar": "تحذير وقت تشغيل صادر من المتصفح أو واجهة قديمة.",
+      "hint_only": "راجع console وAPI المستخدم.",
+      "resolution_ar": "حدد سبب التحذير وAPI المهمل، حدّث الاستخدام، وتحقق من عدم ظهور تحذيرات متعلقة بالعبء أو الـhydration.",
+      "verify_step_ar": "أعد تحميل الصفحة وتحقق من console بدون التحذير."
+    },
+    {
+      "code": "UNC-E002",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "TypeError: Cannot read properties",
+        "Cannot read property",
+        "undefined is not",
+        "null is not"
+      ],
+      "message_ar": "قراءة خاصية من قيمة null أو undefined.",
+      "hint_only": "تحقق من الحالة والقيمة قبل القراءة.",
+      "resolution_ar": "افحص تدفق البيانات والقيم الاختيارية، واستخدم contract أو guard للقيمة، ثم أعد استدعاء السيناريو.",
+      "verify_step_ar": "كرر السيناريو وتأكد من ظهور قيمة صالحة أو empty state."
+    },
+    {
+      "code": "UNC-E003",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "TypeError: not a function",
+        "is not a function",
+        "function undefined"
+      ],
+      "message_ar": "تم استدعاء قيمة ليست دالة.",
+      "hint_only": "راجع الاسم والاستيراد ونوع القيمة.",
+      "resolution_ar": "تحقق من export أو callback ونوعه، أصلح الاستدعاء أو غيّر الfallback، ثم أعد الاختبار.",
+      "verify_step_ar": "نفّذ العملية وتأكد من تنفيذ الدالة دون TypeError."
+    },
+    {
+      "code": "UNC-E004",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "ReferenceError",
+        "not defined",
+        "undefined variable"
+      ],
+      "message_ar": "متغير أو اسم غير معرف تم استخدامه في runtime.",
+      "hint_only": "راجع النطاق والاستيراد والتهجئة.",
+      "resolution_ar": "تحقق من declaration وscope والاستيراد، عرّف القيمة أو أصلح الاسم قبل الاستدعاء.",
+      "verify_step_ar": "أعد تشغيل الصفحة وتأكد من اختفاء ReferenceError."
+    },
+    {
+      "code": "UNC-E005",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "UnhandledPromiseRejection",
+        "Promise rejection",
+        "await rejected"
+      ],
+      "message_ar": "Promise تم رفضه دون معالجة.",
+      "hint_only": "ابحث عن Promise وحافظاته وفشل الشبكة.",
+      "resolution_ar": "أضف معالجة catch أو try/catch، استخدم fallback آمن، وتأكد أن الحالة النهائية واضحة للمستخدم.",
+      "verify_step_ar": "كرر الرفض وتحقق من وصول تشخيص أو حالة error واضحة."
+    },
+    {
+      "code": "UNC-E006",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "fetch failed",
+        "NetworkError",
+        "network request failed",
+        "ERR_NETWORK"
+      ],
+      "message_ar": "فشل طلب شبكة أو fetch.",
+      "hint_only": "افحص URL وCORS والحالة والخدمة.",
+      "resolution_ar": "تحقق من endpoint والحالة والشبكة وCORS، نفذ retry محدودًا إذا كان آمنًا، وأظهر رسالة fallback.",
+      "verify_step_ar": "أعد الطلب وتحقق من HTTP success أو نتيجة fallback."
+    },
+    {
+      "code": "UNC-E007",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "HTTP 400",
+        "status 400",
+        "bad request"
+      ],
+      "message_ar": "الخادم رفض الطلب بسبب مدخل غير صالح.",
+      "hint_only": "راجع payload والحقول الإلزامية.",
+      "resolution_ar": "طابق request مع API contract، تحقّق من النوع والقيم، وأعد الطلب بعد التصحيح.",
+      "verify_step_ar": "افحص response status والبيانات المرسلة وتأكد من 2xx."
+    },
+    {
+      "code": "UNC-E008",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "HTTP 401",
+        "status 401",
+        "unauthorized"
+      ],
+      "message_ar": "المستخدم غير مصادق أو انتهت الجلسة.",
+      "hint_only": "افحص token أو session.",
+      "resolution_ar": "حدّث المصادقة أو أعد تسجيل الدخول، ولا تخزن بيانات اعتماد في الواجهات أو اللوج.",
+      "verify_step_ar": "أعد الطلب بعد المصادقة وتأكد من وصول استجابة مسموح بها."
+    },
+    {
+      "code": "UNC-E009",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "HTTP 403",
+        "status 403",
+        "forbidden"
+      ],
+      "message_ar": "المستخدم مصادق لكنه غير مخول لهذا الإجراء.",
+      "hint_only": "راجع roles وpermissions.",
+      "resolution_ar": "تحقق من role المطلوب وإعدادات policy، واجعل الواجهة تخفي الإجراء دون الاعتماد عليها كحماية وحدها.",
+      "verify_step_ar": "اختبر المستخدم المصرح وغير المصرح وتأكد من النتائج المتوقعة."
+    },
+    {
+      "code": "UNC-E010",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "HTTP 500",
+        "status 500",
+        "internal server error"
+      ],
+      "message_ar": "الخادم واجه خطأ داخليًا.",
+      "hint_only": "افحص request ID وserver logs.",
+      "resolution_ar": "حلل request وtrace ID في الخادم، أصلح السبب الجذري، ولا تعالج الخطأ بإخفاء الاستجابة فقط.",
+      "verify_step_ar": "أعد الطلب وتأكد من عدم ظهور 500 في الtrace."
+    },
+    {
+      "code": "UNC-E011",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "HTTP 404",
+        "status 404",
+        "not found"
+      ],
+      "message_ar": "المورد المطلوب غير موجود.",
+      "hint_only": "افحص URL أو resource id.",
+      "resolution_ar": "صحح route أو id، وفحص حالة المورد قبل الربط، وأظهر Empty State مناسبًا.",
+      "verify_step_ar": "افحص الرابط أو المعرف وأعد الطلب برصيد صالح."
+    },
+    {
+      "code": "UNC-E012",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "CORS",
+        "Cross-Origin",
+        "blocked origin"
+      ],
+      "message_ar": "طلب المتصفح مُنع بواسطة سياسة CORS أو المصدر.",
+      "hint_only": "افحص Origin وأذونات الخادم.",
+      "resolution_ar": "أضف Origin المصرح به أو proxy معتمد، ولا تستخدم إزالة CORS كحل دائم في المتصفح.",
+      "verify_step_ar": "أعد الطلب وتأكد من وصول headers CORS الصحيحة."
+    },
+    {
+      "code": "UNC-E013",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "timeout",
+        "ETIMEDOUT",
+        "AbortError"
+      ],
+      "message_ar": "انتهت مهلة طلب أو عملية المتصفح.",
+      "hint_only": "افحص timeout وشبكة الخدمة.",
+      "resolution_ar": "قلل مدة العمل أو زِد timeout مدروسًا، استخدم retry أو cancel آمنًا وأظهر حالة loading.",
+      "verify_step_ar": "نفّذ العملية تحت الشروط المعتادة وتأكد من اكتمالها أو fallback."
+    },
+    {
+      "code": "UNC-E014",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "JSON parse failed",
+        "invalid JSON",
+        "Unexpected end of JSON"
+      ],
+      "message_ar": "تعذر تحليل JSON القادم من الشبكة أو التخزين.",
+      "hint_only": "افحص response text والبنية.",
+      "resolution_ar": "تحقق من Content-Type والمحتوى، افحص JSON بواسطة parser، وأصلح API أو التخزين المصدري.",
+      "verify_step_ar": "حلل response وتأكد أنه JSON صالح."
+    },
+    {
+      "code": "UNC-E015",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "hydration mismatch",
+        "hydration failed",
+        "server client mismatch"
+      ],
+      "message_ar": "لا يتطابق output الخادم والعميل أثناء Hydration.",
+      "hint_only": "افحص البيانات والاتجاه والوقت والتسلسل.",
+      "resolution_ar": "ثبت مصدر البيانات وخطوات normalization، استخدم deterministic rendering، وتخلص من اختلافات التاريخ أو Random في البناء.",
+      "verify_step_ar": "أعد التهيئة وتأكد من اكتمال hydration بلا mismatch."
+    },
+    {
+      "code": "UNC-E016",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "event binding failed",
+        "listener missing",
+        "event handler"
+      ],
+      "message_ar": "تعذر ربط أو تشغيل حدث متصفح.",
+      "hint_only": "افحص event name وchannel وmounted component.",
+      "resolution_ar": "أكد أن العقد يحتوي event واسم القناة موجودًا، أنشئ listener قبل التفاعل، وتحقق من منع التسريب.",
+      "verify_step_ar": "نفّذ الحدث وتأكد من وصوله إلى channel المطلوب."
+    },
+    {
+      "code": "UNC-E017",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "XAML render failed",
+        "DOM render",
+        "createElement failed"
+      ],
+      "message_ar": "فشل توليد DOM أو ربط عنصر مترجم.",
+      "hint_only": "راجع AST والعقد والـHydration.",
+      "resolution_ar": "تحقق من htmlNodes والعناصر الدلالية وحالة العقد، أصلح AST أو binding، ثم أعد الترجمة.",
+      "verify_step_ar": "نفّذ translateXamlToBrowser وتحقق من htmlNodes غير فارغة."
+    },
+    {
+      "code": "UNC-E018",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "medium",
+      "match_patterns": [
+        "CSS variable invalid",
+        "style binding failed",
+        "layout style"
+      ],
+      "message_ar": "تعذر تطبيق CSS Variable أو style binding.",
+      "hint_only": "راجع اسم المتغير والقيمة والـtoken.",
+      "resolution_ar": "تحقق من token وlayout override والقيمة المصرح بها، واستخدم styleBindings بدل CSS عشوائي.",
+      "verify_step_ar": "افحص DOM data-layout-* وCSS Variables في أدوات المتصفح."
+    },
+    {
+      "code": "UNC-E019",
+      "category": "UNC",
+      "kind": "warning",
+      "severity": "medium",
+      "match_patterns": [
+        "memory leak",
+        "detached listener",
+        "subscription leak"
+      ],
+      "message_ar": "قد يوجد تسرب مستمعات أو اشتراكات في runtime.",
+      "hint_only": "راجع cleanup وunmount.",
+      "resolution_ar": "أزل listeners وsubscriptions عند unmount، وامنع duplicate handlers عند إعادة الربط.",
+      "verify_step_ar": "راقب عدد مستمعات الأحداث بعد Mount/Unmount متكرر."
+    },
+    {
+      "code": "UNC-E020",
+      "category": "UNC",
+      "kind": "warning",
+      "severity": "low",
+      "match_patterns": [
+        "slow rendering",
+        "frame dropped",
+        "large render"
+      ],
+      "message_ar": "المكوّن أو الصفحة تتسبب بعرض بطيء أو تحديثات كثيرة.",
+      "hint_only": "راجع حجم DOM والتكرارات والتحديثات.",
+      "resolution_ar": "قلل نطاق التحديث، احصر الحلقات والـbindings، واستخدم virtualization أو memoization حسب طبيعة الصفحة.",
+      "verify_step_ar": "قارن زمن Render وحجم DOM قبل وبعد التحسين."
+    },
+    {
+      "code": "UNC-E021",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "critical",
+      "match_patterns": [
+        "SecurityError",
+        "blocked by permissions",
+        "sandbox blocked"
+      ],
+      "message_ar": "المتصفح منع العملية لأسباب أمان أو sandbox.",
+      "hint_only": "راجع صلاحيات API والبيئة.",
+      "resolution_ar": "تحقق من feature policy والسياق الآمن، أزل ميزة غير مصرح بها، ولا تحاول تجاوز Sandbox البرمجي.",
+      "verify_step_ar": "كرر العملية في السياق المصرح به وتأكد من اكتمالها."
+    },
+    {
+      "code": "UNC-E022",
+      "category": "UNC",
+      "kind": "warning",
+      "severity": "medium",
+      "match_patterns": [
+        "mixed content",
+        "insecure resource",
+        "http resource"
+      ],
+      "message_ar": "المورد غير الآمن يستخدم داخل سياق آمن.",
+      "hint_only": "راجع HTTP resources داخل HTTPS.",
+      "resolution_ar": "حوّل المورد إلى HTTPS أو مصدر آمن معتمد، وتأكد من سياسات CSP والاتصالات.",
+      "verify_step_ar": "افحص Network وتأكد من عدم وجود mixed content."
+    },
+    {
+      "code": "UNC-E023",
+      "category": "UNC",
+      "kind": "error",
+      "severity": "high",
+      "match_patterns": [
+        "storage denied",
+        "QuotaExceededError",
+        "localStorage blocked"
+      ],
+      "message_ar": "فشل التخزين المحلي بسبب الصلاحية أو السعة.",
+      "hint_only": "افحص local/session storage وprivate mode.",
+      "resolution_ar": "قلل البيانات المخزنة، احذف مفاتيح قديمة، وتحقق من quota وسياسة المتصفح دون تخزين أسرار.",
+      "verify_step_ar": "نفّذ حفظًا صغيرًا وتأكد من ظهوره في التخزين المصرح."
+    },
+    {
+      "code": "UNC-E024",
+      "category": "UNC",
+      "kind": "warning",
+      "severity": "low",
+      "match_patterns": [
+        "resize observer loop",
+        "layout shift",
+        "viewport overflow"
+      ],
+      "message_ar": "توجد حلقة resize أو shift تخطيط في المتصفح.",
+      "hint_only": "راجع breakpoints وlayout overrides والأبعاد.",
+      "resolution_ar": "قلل عمليات قياس DOM المتبادلة، ثبّت الأبعاد، واستخدم breakpoints ومخططات رسومية متناسقة.",
+      "verify_step_ar": "اختبر resize المتصفح وتأكد من استقرار الأبعاد."
+    }
+  ]
+}

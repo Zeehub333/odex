@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة الحزمة — REX</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family:'Cairo',system-ui,sans-serif; background:#f8fafc; color:#0f172a; }
+    .tab-active { color:#1d4ed8; border-bottom:2px solid #1d4ed8; background:#eff6ff; }
+    .drawer-panel { transition: transform 0.25s ease; }
+    .drawer-hidden { transform: translateX(-100%); }
+    .drawer-open { transform: translateX(0); }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 py-3">
+      <div class="flex items-center gap-3">
+        <a href="/core" title="رجوع" class="w-9 h-9 rounded-xl bg-blue-700 text-white flex items-center justify-center font-extrabold shadow-sm">R</a>
+        <div><h1 id="pkgHeaderTitle" class="text-sm sm:text-base font-extrabold">مدير الحزمة — REX</h1></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1 sm:gap-2">
+        <button type="button" onclick="switchTab('connections')" data-tab="connections" data-i18n="Connections" data-i18n-ctx="nav" class="tab-btn tab-active px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-lg transition">إدارة الاتصالات</button>
+        <button type="button" onclick="switchTab('entities')" data-tab="entities" data-i18n="Entities" data-i18n-ctx="nav" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-50 rounded-t-lg transition">إدارة الكيانات</button>
+        <button type="button" onclick="switchTab('organization')" data-tab="organization" data-i18n="Organization" data-i18n-ctx="nav" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-50 rounded-t-lg transition">ربط منشأة</button>
+        <select id="langSwitcher" onchange="changeLanguage(this.value)" class="border border-slate-200 rounded-xl py-1.5 px-2 text-xs font-bold bg-slate-50">
+          <option value="ar">AR</option>
+          <option value="en">EN</option>
+        </select>
+        <button type="button" onclick="location.assign('/core/settings')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold">الإعدادات</button>
+        <button type="button" onclick="openFramework()" class="mr-2 px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <span data-i18n="Open Framework">فتح Framework</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6">
+    <section id="tab-connections" class="tab-panel space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <h2 class="text-base font-extrabold">الاتصالات</h2>
+        <button type="button" onclick="openConnectionDrawer()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5"><span class="text-base leading-none">+</span> إضافة اتصال</button>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs sm:text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+              <tr>
+                <th class="px-4 py-3">اسم الاتصال</th>
+                <th class="px-4 py-3">نوع المضيف</th>
+                <th class="px-4 py-3">المضيف</th>
+                <th class="px-4 py-3">المنفذ</th>
+                <th class="px-4 py-3">المحرك</th>
+                <th class="px-4 py-3">اسم قاعدة البيانات</th>
+                <th class="px-4 py-3">السكيما</th>
+                <th class="px-4 py-3 text-center">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="connectionsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="connectionsEmpty" class="p-8 text-center text-slate-500 text-sm font-bold">لا توجد اتصالات</div>
+      </div>
+    </section>
+
+    <section id="tab-entities" class="tab-panel hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <h2 class="text-base font-extrabold">الكيانات</h2>
+        <button type="button" onclick="openEntityEditor()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5"><span class="text-base leading-none">+</span> إضافة كيان</button>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs sm:text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+              <tr>
+                <th class="px-4 py-3">مفتاح الكيان</th>
+                <th class="px-4 py-3">اسم الكيان</th>
+                <th class="px-4 py-3">النوع</th>
+                <th class="px-4 py-3">الاتصال المرتبط</th>
+                <th class="px-4 py-3">الحالة</th>
+                <th class="px-4 py-3 text-center">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="entitiesBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="entitiesEmpty" class="p-8 text-center text-slate-500 text-sm font-bold">لا توجد كيانات</div>
+      </div>
+    </section>
+
+    <section id="tab-organization" class="tab-panel hidden">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 max-w-2xl shadow-sm">
+        <h2 class="text-base font-extrabold mb-4">ربط منشأة</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="text-xs font-bold sm:col-span-2">اسم المنشأة<input id="orgName" placeholder="أدخل اسم المنشأة" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1"></label>
+          <label class="text-xs font-bold">رمز المنشأة<input id="orgCode" dir="ltr" placeholder="مثال: ORG-01" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1"></label>
+          <label class="text-xs font-bold">الاتصال الافتراضي<select id="orgConnection" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white mt-1"></select></label>
+        </div>
+        <button type="button" onclick="saveOrganization()" class="mt-5 px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold">حفظ الربط</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="drawerBackdrop" onclick="closeConnectionDrawer()" class="hidden fixed inset-0 bg-slate-900/40 z-40"></div>
+  <aside id="connectionDrawer" class="drawer-panel drawer-hidden fixed top-0 left-0 bottom-0 w-full max-w-md bg-white shadow-2xl z-50 flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <h3 id="connectionDrawerTitle" class="text-base font-extrabold text-slate-900">إضافة اتصال جديد</h3>
+      <button type="button" onclick="closeConnectionDrawer()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold text-lg">×</button>
+    </div>
+    <form id="connectionForm" onsubmit="saveConnection(event)" class="flex-1 overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">
+        <span class="text-xs font-extrabold text-slate-700">نموذج قاعدة البيانات</span>
+        <button id="toggleDbFormBtn" type="button" onclick="toggleDbFormCollapse()" class="text-xs font-bold text-blue-700 hover:underline">طي ▾</button>
+      </div>
+      <div id="connectionFormFields" class="space-y-4">
+      <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم الاتصال *</label><input id="connName" required type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></div>
+      <div><label class="block text-xs font-bold text-slate-700 mb-1">نوع عنوان المضيف</label><select id="connHostType" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white"><option value="FQDN">FQDN</option><option value="IP Address">IP Address</option></select></div>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">المضيف</label><input id="connHost" type="text" dir="ltr" placeholder="localhost" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">المنفذ</label><input id="connPort" type="number" dir="ltr" placeholder="5432" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></div>
+      </div>
+      <div><label class="block text-xs font-bold text-slate-700 mb-1">المحرك</label><select id="connEngine" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white"><option value="postgres">PostgreSQL</option><option value="sqlite">SQLite</option><option value="sqlserver">SQL Server</option><option value="oracle">Oracle</option><option value="mariadb">MariaDB</option><option value="mysql">MySQL</option></select></div>
+      <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم قاعدة البيانات *</label><input id="connDbName" required type="text" dir="ltr" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم</label><input id="connUsername" type="text" dir="ltr" autocomplete="username" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label><input id="connPassword" type="password" dir="ltr" autocomplete="current-password" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></div>
+      </div>
+      <div><label class="block text-xs font-bold text-slate-700 mb-1">السكيما</label><input id="connSchema" type="text" dir="ltr" placeholder="public" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></div>
+      </div>
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeConnectionDrawer()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold">حفظ الاتصال</button>
+      </div>
+    </form>
+  </aside>
+
+  <div id="toast" class="fixed bottom-5 left-5 z-50"></div>
+  <script>
+    const pathParts = location.pathname.split('/').filter(Boolean);
+    const activePackageId = (pathParts.length >= 3 && pathParts[0] === 'core' && pathParts[2] === 'edit')
+      ? decodeURIComponent(pathParts[1])
+      : 'rex';
+    document.getElementById('pkgHeaderTitle').textContent = `مدير الحزمة — ${activePackageId}`;
+
+    let connections = [];
+    let editingConnectionName = null;
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('tab-active');
+        b.classList.add('text-slate-600');
+      });
+      document.getElementById('tab-' + name)?.classList.remove('hidden');
+      const activeBtn = document.querySelector(`[data-tab="${name}"]`);
+      if (activeBtn) {
+        activeBtn.classList.add('tab-active');
+        activeBtn.classList.remove('text-slate-600');
+      }
+    }
+
+    function openEntityEditor(entityKey) {
+      const query = new URLSearchParams({ packageId: activePackageId, mode: entityKey ? 'edit' : 'create' });
+      if (entityKey) query.set('entityKey', entityKey);
+      location.href = `/core/entities?${query.toString()}`;
+    }
+
+    function applyDbFormCollapseState(collapsed) {
+      const fields = document.getElementById('connectionFormFields');
+      const btn = document.getElementById('toggleDbFormBtn');
+      if (!fields || !btn) return;
+      fields.classList.toggle('hidden', collapsed);
+      btn.textContent = collapsed ? 'توسيع ▸' : 'طي ▾';
+      btn.setAttribute('aria-expanded', String(!collapsed));
+    }
+
+    function toggleDbFormCollapse() {
+      const fields = document.getElementById('connectionFormFields');
+      if (!fields) return;
+      const nextCollapsed = !fields.classList.contains('hidden');
+      try { localStorage.setItem('odex_db_form_collapsed', nextCollapsed ? '1' : '0'); } catch {}
+      applyDbFormCollapseState(nextCollapsed);
+    }
+
+    function openConnectionDrawer(index = null) {
+      const title = document.getElementById('connectionDrawerTitle');
+      if (index !== null && connections[index]) {
+        const c = connections[index];
+        editingConnectionName = c.name;
+        title.textContent = 'تعديل الاتصال';
+        document.getElementById('connName').value = c.name || '';
+        document.getElementById('connHostType').value = c.metadata?.hostType || 'FQDN';
+        document.getElementById('connHost').value = c.host || '';
+        document.getElementById('connPort').value = c.port || '';
+        document.getElementById('connEngine').value = c.engine || 'postgres';
+        document.getElementById('connDbName').value = c.metadata?.dbName || c.name || '';
+        document.getElementById('connUsername').value = c.username || '';
+        document.getElementById('connPassword').value = c.password || '';
+        document.getElementById('connSchema').value = c.metadata?.schema || '';
+      } else {
+        editingConnectionName = null;
+        title.textContent = 'إضافة اتصال جديد';
+        document.getElementById('connectionForm').reset();
+      }
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      const drawer = document.getElementById('connectionDrawer');
+      drawer.classList.remove('drawer-hidden');
+      drawer.classList.add('drawer-open');
+      let savedCollapsed = false;
+      try { savedCollapsed = localStorage.getItem('odex_db_form_collapsed') === '1'; } catch {}
+      applyDbFormCollapseState(savedCollapsed);
+    }
+
+    function closeConnectionDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      const drawer = document.getElementById('connectionDrawer');
+      drawer.classList.remove('drawer-open');
+      drawer.classList.add('drawer-hidden');
+    }
+
+    async function saveConnection(event) {
+      event.preventDefault();
+      const payload = {
+        name: document.getElementById('connName').value.trim(),
+        engine: document.getElementById('connEngine').value,
+        host: document.getElementById('connHost').value.trim(),
+        port: String(document.getElementById('connPort').value || '').trim(),
+        username: document.getElementById('connUsername').value.trim(),
+        password: document.getElementById('connPassword').value,
+        metadata: {
+          packageId: activePackageId,
+          hostType: document.getElementById('connHostType').value,
+          dbName: document.getElementById('connDbName').value.trim(),
+          schema: document.getElementById('connSchema').value.trim()
+        }
+      };
+      const response = await fetch('/api/databases', {
+        method: editingConnectionName ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editingConnectionName ? { oldName: editingConnectionName, ...payload } : payload)
+      });
+      if (!response.ok) {
+        showToast(await response.text() || 'تعذّر حفظ الاتصال');
+        return;
+      }
+      closeConnectionDrawer();
+      await loadConnections();
+      showToast(editingConnectionName ? 'تم تحديث الاتصال بنجاح' : 'تمت إضافة الاتصال بنجاح');
+    }
+
+    async function deleteConnection(name) {
+      const response = await fetch(`/api/databases?name=${encodeURIComponent(name)}`, { method: 'DELETE' });
+      if (!response.ok) {
+        showToast(await response.text() || 'تعذّر حذف الاتصال');
+        return;
+      }
+      await loadConnections();
+      showToast('تم حذف الاتصال');
+    }
+
+    async function loadConnections() {
+      const response = await fetch('/api/databases');
+      connections = response.ok ? (await response.json() || []) : [];
+      const body = document.getElementById('connectionsBody');
+      const empty = document.getElementById('connectionsEmpty');
+      if (!body) return;
+      body.replaceChildren();
+      connections.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-slate-50 transition';
+        const cells = [
+          [item.name, 'px-4 py-3 font-bold text-slate-900'],
+          [item.metadata?.hostType || 'FQDN', 'px-4 py-3 text-slate-600'],
+          [item.host || '—', 'px-4 py-3 font-mono text-slate-600'],
+          [item.port || '—', 'px-4 py-3 font-mono text-slate-600'],
+          [item.engine || '—', 'px-4 py-3 font-bold text-blue-700'],
+          [item.metadata?.dbName || item.name, 'px-4 py-3 font-mono text-slate-700'],
+          [item.metadata?.schema || '—', 'px-4 py-3 font-mono text-slate-600']
+        ];
+        for (const [text, cls] of cells) {
+          const td = document.createElement('td');
+          td.className = cls;
+          td.textContent = String(text);
+          row.append(td);
+        }
+        const actionsTd = document.createElement('td');
+        actionsTd.className = 'px-4 py-3 text-center';
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-blue-700 hover:bg-blue-50';
+        editBtn.textContent = 'تعديل';
+        editBtn.onclick = () => openConnectionDrawer(index);
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-red-600 hover:bg-red-50';
+        delBtn.textContent = 'حذف';
+        delBtn.onclick = () => deleteConnection(item.name);
+        actionsTd.append(editBtn, delBtn);
+        row.append(actionsTd);
+        body.append(row);
+      });
+      empty?.classList.toggle('hidden', connections.length > 0);
+      const select = document.getElementById('orgConnection');
+      if (select) {
+        select.innerHTML = '<option value="">بدون اتصال</option>' + connections.map(item => `<option value="${item.name}">${item.name}</option>`).join('');
+      }
+    }
+
+    async function loadEntities() {
+      const body = document.getElementById('entitiesBody');
+      const empty = document.getElementById('entitiesEmpty');
+      try {
+        const response = await fetch('/api/entity-definitions');
+        if (!response.ok) throw new Error('تعذّر تحميل تعريفات الكيانات من سجل الكور');
+        const items = await response.json();
+        if (!Array.isArray(items)) throw new Error('استجابة سجل الكيانات غير صالحة');
+        body.replaceChildren();
+        for (const entity of items) {
+          const row = document.createElement('tr');
+          row.className = 'hover:bg-slate-50 transition';
+          const values = [
+            [entity.entity_key, 'px-4 py-3 font-mono font-bold text-blue-700'],
+            [entity.label || '—', 'px-4 py-3 font-bold'],
+            [entity.entity_type || 'standard', 'px-4 py-3 text-slate-600'],
+            [entity.datasource_id || '—', 'px-4 py-3 text-slate-600'],
+          ];
+          for (const [value, className] of values) {
+            const cell = document.createElement('td');
+            cell.className = className;
+            cell.textContent = String(value);
+            row.append(cell);
+          }
+          const statusCell = document.createElement('td');
+          statusCell.className = 'px-4 py-3';
+          const badge = document.createElement('span');
+          badge.className = 'text-xs bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold';
+          badge.textContent = entity.status || 'active';
+          statusCell.append(badge);
+          row.append(statusCell);
+
+          const actionsCell = document.createElement('td');
+          actionsCell.className = 'px-4 py-3 text-center';
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-blue-700 hover:bg-blue-50';
+          editBtn.textContent = 'تعديل';
+          editBtn.onclick = () => openEntityEditor(entity.entity_key);
+          actionsCell.append(editBtn);
+          row.append(actionsCell);
+          body.append(row);
+        }
+        empty?.classList.toggle('hidden', items.length > 0);
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : 'تعذّر تحميل تعريفات الكيانات');
+      }
+    }
+
+    function openFramework() {
+      showToast('تم إرسال طلب فتح Framework لتخصيص تقارير ومستندات ومطبوعات الحزمة');
+    }
+
+    function saveOrganization() {
+      const binding = {
+        packageId: activePackageId,
+        name: document.getElementById('orgName')?.value,
+        code: document.getElementById('orgCode')?.value,
+        connection: document.getElementById('orgConnection')?.value
+      };
+      localStorage.setItem(`rex_org_binding_${activePackageId}`, JSON.stringify(binding));
+      showToast('تم حفظ ربط المنشأة');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.innerHTML = `<div class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg">${message}</div>`;
+      setTimeout(() => toast.innerHTML = '', 2400);
+    }
+
+    try {
+      const savedOrg = JSON.parse(localStorage.getItem(`rex_org_binding_${activePackageId}`) || 'null');
+      if (savedOrg) {
+        document.getElementById('orgName').value = savedOrg.name || '';
+        document.getElementById('orgCode').value = savedOrg.code || '';
+      }
+    } catch {}
+
+    let i18nMessages = {};
+
+    function detectLang() {
+      const q = new URLSearchParams(location.search).get('lang');
+      if (q) return q.toLowerCase().split(/[-_]/)[0];
+      try {
+        const saved = localStorage.getItem('odex_lang_override');
+        if (saved) return saved;
+      } catch {}
+      return (navigator.language || 'ar').toLowerCase().split(/[-_]/)[0];
+    }
+
+    async function initLocalization(langOverride) {
+      const lang = langOverride || detectLang();
+      try {
+        const res = await fetch(`/api/localize?lang=${encodeURIComponent(lang)}&pkg=${encodeURIComponent(activePackageId)}`);
+        if (res.ok) {
+          const bundle = await res.json();
+          i18nMessages = bundle.messages || {};
+          document.documentElement.lang = bundle.lang || lang;
+          document.documentElement.dir = bundle.dir || (lang === 'ar' ? 'rtl' : 'ltr');
+          const sel = document.getElementById('langSwitcher');
+          if (sel) sel.value = document.documentElement.lang;
+          document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const k = el.getAttribute('data-i18n');
+            const ctx = el.getAttribute('data-i18n-ctx');
+            const fullKey = ctx ? `${ctx}\u0004${k}` : k;
+            const val = (fullKey && i18nMessages[fullKey]) || (k && i18nMessages[k]);
+            if (val) el.textContent = val;
+          });
+        }
+      } catch {}
+    }
+
+    function changeLanguage(lang) {
+      try { localStorage.setItem('odex_lang_override', lang); } catch {}
+      initLocalization(lang);
+    }
+
+    initLocalization();
+    loadConnections();
+    loadEntities();
+  </script>
+</body>
+</html>
