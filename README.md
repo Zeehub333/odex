@@ -37,3 +37,9 @@ Winget على Windows أو مدير الحزم المناسب على Linux/macOS
 # Windows setup executable
 - أنشئ الملف: `_scripts\build-osm-setup.bat`
 - النسخة النهائية: `_scripts\osm-setup.exe`
+
+# Inno Setup installer
+- ملف الميثاق: `_scripts\osm-setup.iss`
+- سكربت البناء: `_scripts\build-osm-inno.bat`
+- المثبت الناتج: `_scripts\dist\osm-setup.exe`
+- المثبت في الجذر: `osm-inno-setup.exe`
