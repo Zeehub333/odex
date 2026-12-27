@@ -5,8 +5,6 @@ cd /d "%~dp0.."
 set "COMMIT_MESSAGE=%~1"
 if "%COMMIT_MESSAGE%"=="" set "COMMIT_MESSAGE=chore: update project files"
 
-git diff --quiet
-git diff --cached --quiet
 git add -A
 
 git diff --cached --quiet
