@@ -14,6 +14,59 @@ import (
 	"rex/core/osm/storage"
 )
 
+func TestGitAddCommandStoresMetadataWithoutPassword(t *testing.T) {
+	root := t.TempDir()
+	home := t.TempDir()
+	t.Setenv("REX_HOME", home)
+
+	init := exec.Command("git", "-C", root, "init")
+	if out, err := init.CombinedOutput(); err != nil {
+		t.Fatalf("git init failed: %v: %s", err, out)
+	}
+	oldDir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(root); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chdir(oldDir) })
+
+	err = gitAddGit([]string{
+		"--repo", "https://github.com/Zeehub333/odex.git",
+		"--username", "Zeehub333",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	out, err := exec.Command("git", "-C", root, "remote", "get-url", "origin").CombinedOutput()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.TrimSpace(string(out)) != "https://github.com/Zeehub333/odex.git" {
+		t.Fatalf("unexpected remote: %s", out)
+	}
+	config, err := loadGitCredentialConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if config.Repository != "https://github.com/Zeehub333/odex.git" || config.Username != "Zeehub333" {
+		t.Fatalf("unexpected git config: %#v", config)
+	}
+	configPath, err := gitCredentialConfigPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(configPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), "password") {
+		t.Fatalf("password metadata was stored in plaintext: %s", data)
+	}
+}
+
 func TestEntityDefinitionsAPIListsRegistrySummariesReadOnly(t *testing.T) {
 	root := t.TempDir()
 	if err := os.Mkdir(filepath.Join(root, ".rex"), 0700); err != nil {

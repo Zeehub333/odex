@@ -2517,7 +2517,8 @@ func gitPush(args []string) error {
 	}
 	commit := ""
 	if strings.TrimSpace(staged) != "" {
-		if _, err := runGit(root, "commit", "-m", commitMessage); err != nil {
+		if _, err := runGit(root, "commit", "-m", commitMessage,
+			"-m", "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"); err != nil {
 			return err
 		}
 		commit, err = runGit(root, "rev-parse", "--short", "HEAD")
