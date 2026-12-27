@@ -165,6 +165,27 @@ func configPath() (string, error) {
 
 func loadConfig() windowConfig {
 	config := windowConfig{Port: 10000, BackendPort: 10000, FrontendPort: 10000, RemoteHosts: []remoteHost{}}
+	root, rootErr := findProjectRoot()
+	if rootErr == nil {
+		storePath := filepath.Join(root, ".rex", "osm.json")
+		if data, err := os.ReadFile(storePath); err == nil {
+			var store struct {
+				Config struct {
+					UIPort   int `json:"uiPort"`
+					CorePort int `json:"corePort"`
+				} `json:"config"`
+			}
+			if json.Unmarshal(data, &store) == nil {
+				if store.Config.CorePort > 0 {
+					config.BackendPort = store.Config.CorePort
+					config.Port = store.Config.CorePort
+				}
+				if store.Config.UIPort > 0 {
+					config.FrontendPort = store.Config.UIPort
+				}
+			}
+		}
+	}
 	path, err := configPath()
 	if err == nil {
 		data, err := os.ReadFile(path)
@@ -313,6 +334,14 @@ func refreshRemoteList() {
 	}
 }
 
+func truncateStatus(value string) string {
+	value = strings.TrimSpace(value)
+	if len(value) > 80 {
+		return value[:80]
+	}
+	return value
+}
+
 func validRemote(raw string) bool {
 	parsed, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil {
@@ -348,7 +377,7 @@ func onCommand(wParam uintptr) {
 			return
 		}
 		if err := configurePorts(backendPort, frontendPort); err != nil {
-			setText(statusLabel, "config error")
+			setText(statusLabel, truncateStatus(err.Error()))
 			return
 		}
 		if err := startService(backendPort); err != nil {

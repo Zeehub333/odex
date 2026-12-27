@@ -14,6 +14,39 @@ import (
 	"rex/core/osm/storage"
 )
 
+func TestConfigPortsPreservesBackendAndFrontend(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, ".rex"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	oldDir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(root); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chdir(oldDir) })
+
+	if err := configPorts([]string{"--corePort", "8080", "--uiPort", "10000"}); err != nil {
+		t.Fatal(err)
+	}
+	store, err := loadStore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if store.Config.CorePort != 8080 || store.Config.UIPort != 10000 {
+		t.Fatalf("ports not preserved: %#v", store.Config)
+	}
+	settings, err := loadCoreSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if settings.Network.BackendPort != 8080 || settings.Network.FrontendPort != 10000 {
+		t.Fatalf("core network settings not synchronized: %#v", settings.Network)
+	}
+}
+
 func TestGitAddCommandStoresMetadataWithoutPassword(t *testing.T) {
 	root := t.TempDir()
 	home := t.TempDir()

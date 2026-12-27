@@ -13,6 +13,8 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"net/http/httputil"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/user"
@@ -106,6 +108,8 @@ type CoreRoleSettings struct {
 type CoreNetworkSettings struct {
 	Hosts          []string       `json:"hosts"`
 	Ports          []int          `json:"ports"`
+	BackendPort    int            `json:"backendPort"`
+	FrontendPort   int            `json:"frontendPort"`
 	MonitorEnabled bool           `json:"monitorEnabled"`
 	Allowlist      []CoreHostRule `json:"allowlist"`
 	Denylist       []CoreHostRule `json:"denylist"`
@@ -337,6 +341,7 @@ func crudPackage(args []string) error {
 	if err := saveStore(store); err != nil {
 		return err
 	}
+	syncCoreNetworkPorts(store.Config.CorePort, store.Config.UIPort)
 	fmt.Printf("%s completed\n", action)
 	return nil
 }
@@ -744,6 +749,17 @@ func validatePort(name string, value int) error {
 	return nil
 }
 
+func syncCoreNetworkPorts(corePort, uiPort int) {
+	settings, err := loadCoreSettings()
+	if err != nil {
+		return
+	}
+	settings.Network.BackendPort = corePort
+	settings.Network.FrontendPort = uiPort
+	settings.Network.Ports = []int{corePort, uiPort}
+	_ = saveCoreSettings(settings)
+}
+
 func configPorts(args []string) error {
 	store, err := loadStore()
 	if err != nil {
@@ -754,11 +770,6 @@ func configPorts(args []string) error {
 	}
 	if store.Config.CorePort == 0 {
 		store.Config.CorePort = 10000
-	}
-	if store.Config.UIPort == 0 {
-		store.Config.UIPort = store.Config.CorePort
-	} else {
-		store.Config.UIPort = store.Config.CorePort
 	}
 
 	if uiPort, ok := flagValue(args, "uiPort"); ok {
@@ -781,20 +792,10 @@ func configPorts(args []string) error {
 		}
 		store.Config.CorePort = value
 	}
-	if uiPort, ok := flagValue(args, "uiPort"); ok {
-		value, err := strconv.Atoi(uiPort)
-		if err != nil {
-			return fmt.Errorf("invalid uiPort %q", uiPort)
-		}
-		if err := validatePort("uiPort", value); err != nil {
-			return err
-		}
-		store.Config.CorePort = value
-		store.Config.UIPort = value
-	}
 	if err := saveStore(store); err != nil {
 		return err
 	}
+	syncCoreNetworkPorts(store.Config.CorePort, store.Config.UIPort)
 	encoder := json.NewEncoder(os.Stdout)
 	encoder.SetIndent("", "  ")
 	return encoder.Encode(store.Config)
@@ -1621,7 +1622,7 @@ func coreSettingsPath() (string, error) {
 
 func defaultCoreSettings() CoreSettings {
 	return CoreSettings{
-		Network:    CoreNetworkSettings{Hosts: []string{"127.0.0.1"}, Ports: []int{10000}, MonitorEnabled: true, Allowlist: []CoreHostRule{}, Denylist: []CoreHostRule{}, Priority: "deny"},
+		Network:    CoreNetworkSettings{Hosts: []string{"127.0.0.1"}, Ports: []int{10000, 10000}, BackendPort: 10000, FrontendPort: 10000, MonitorEnabled: true, Allowlist: []CoreHostRule{}, Denylist: []CoreHostRule{}, Priority: "deny"},
 		Package:    CorePackageSettings{MaxPackages: 100, AllowActivation: true, AllowLock: true, LoadPriority: "order"},
 		Identity:   CoreIdentitySettings{},
 		FiscalYear: CoreFiscalYearSettings{StartMonth: 1, StartDay: 1, Locked: false},
@@ -1835,6 +1836,18 @@ func coreSettingsAPIHandler(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
+		store, storeErr := loadStore()
+		if storeErr == nil {
+			if store.Config.CorePort > 0 {
+				settings.Network.BackendPort = store.Config.CorePort
+			}
+			if store.Config.UIPort > 0 {
+				settings.Network.FrontendPort = store.Config.UIPort
+			}
+			if settings.Network.BackendPort > 0 && settings.Network.FrontendPort > 0 {
+				settings.Network.Ports = []int{settings.Network.BackendPort, settings.Network.FrontendPort}
+			}
+		}
 		_ = json.NewEncoder(w).Encode(settings)
 	case http.MethodPut:
 		var settings CoreSettings
@@ -1873,9 +1886,43 @@ func coreSettingsAPIHandler(w http.ResponseWriter, r *http.Request) {
 				settings.Network.Denylist = normalized
 			}
 		}
+		backendPort := settings.Network.BackendPort
+		frontendPort := settings.Network.FrontendPort
+		if len(settings.Network.Ports) >= 2 {
+			backendPort = settings.Network.Ports[0]
+			frontendPort = settings.Network.Ports[1]
+		} else if len(settings.Network.Ports) == 1 {
+			backendPort = settings.Network.Ports[0]
+			if frontendPort == 0 {
+				frontendPort = backendPort
+			}
+		}
+		if backendPort == 0 {
+			backendPort = 10000
+		}
+		if frontendPort == 0 {
+			frontendPort = 10000
+		}
+		if err := validatePort("backendPort", backendPort); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if err := validatePort("frontendPort", frontendPort); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		settings.Network.BackendPort = backendPort
+		settings.Network.FrontendPort = frontendPort
+		settings.Network.Ports = []int{backendPort, frontendPort}
 		if err := saveCoreSettings(settings); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
+		}
+		store, storeErr := loadStore()
+		if storeErr == nil {
+			store.Config.CorePort = backendPort
+			store.Config.UIPort = frontendPort
+			_ = saveStore(store)
 		}
 		appendCoreLog("system", "settings.update", "core-admin", "ok", map[string]any{"network": settings.Network})
 		_ = json.NewEncoder(w).Encode(settings)
@@ -2702,6 +2749,7 @@ func databaseAPIHandler(w http.ResponseWriter, r *http.Request) {
 func runServer(args []string) error {
 	host, hasHost := flagValue(args, "host")
 	port, hasPort := flagValue(args, "port")
+	uiPort := "10000"
 	if !hasHost || host == "" {
 		host = "127.0.0.1"
 	}
@@ -2718,6 +2766,13 @@ func runServer(args []string) error {
 	}
 	if _, err := strconv.Atoi(port); err != nil {
 		return fmt.Errorf("invalid port %q", port)
+	}
+	store, storeErr := loadStore()
+	if storeErr == nil && store.Config.UIPort > 0 {
+		uiPort = strconv.Itoa(store.Config.UIPort)
+	}
+	if _, err := strconv.Atoi(uiPort); err != nil {
+		return fmt.Errorf("invalid uiPort %q", uiPort)
 	}
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -2801,6 +2856,58 @@ func runServer(args []string) error {
 		}
 		http.ServeFile(w, r, filepath.Join(root, "core", "ui", trimmed))
 	})
+	if uiPort != port {
+		frontendMux := http.NewServeMux()
+		backendTarget := &url.URL{Scheme: "http", Host: net.JoinHostPort(host, port)}
+		apiProxy := httputil.NewSingleHostReverseProxy(backendTarget)
+		frontendMux.Handle("/api/", apiProxy)
+		frontendMux.Handle("/health", apiProxy)
+		frontendMux.Handle("/uisdk/", http.StripPrefix("/uisdk/", http.FileServer(http.Dir(filepath.Join(func() string {
+			root, _ := projectRoot()
+			return filepath.Join(root, "packages", "uisdk")
+		}())))))
+		frontendMux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+			root, err := projectRoot()
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			if r.URL.Path == "/" {
+				http.Redirect(w, r, "/core", http.StatusTemporaryRedirect)
+				return
+			}
+			if r.URL.Path == "/core" {
+				http.ServeFile(w, r, filepath.Join(root, "core", "ui", "index.html"))
+				return
+			}
+			if r.URL.Path == "/core/entities" {
+				http.ServeFile(w, r, filepath.Join(root, "core", "ui", "entity-editor.html"))
+				return
+			}
+			if r.URL.Path == "/core/settings" {
+				http.ServeFile(w, r, filepath.Join(root, "core", "ui", "core-settings.html"))
+				return
+			}
+			if strings.HasPrefix(r.URL.Path, "/core/") {
+				trimmed := strings.TrimPrefix(r.URL.Path, "/core/")
+				parts := strings.Split(strings.Trim(trimmed, "/"), "/")
+				if len(parts) == 2 && parts[1] == "edit" {
+					http.ServeFile(w, r, filepath.Join(root, "core", "ui", "packages-manager.html"))
+					return
+				}
+				http.ServeFile(w, r, filepath.Join(root, "core", "ui", trimmed))
+				return
+			}
+			http.NotFound(w, r)
+		})
+		go func() {
+			address := net.JoinHostPort(host, uiPort)
+			fmt.Printf("REX UI listening on http://%s\n", address)
+			if err := http.ListenAndServe(address, frontendMux); err != nil {
+				fmt.Fprintln(os.Stderr, "frontend listener:", err)
+			}
+		}()
+	}
 	address := net.JoinHostPort(host, port)
 	fmt.Printf("REX OSM listening on http://%s\n", address)
 	return http.ListenAndServe(address, nil)

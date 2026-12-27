@@ -32,8 +32,11 @@
           <uisdk-form-field label="المضيف">
             <uisdk-text-input control-id="networkHost" value="127.0.0.1"></uisdk-text-input>
           </uisdk-form-field>
-          <uisdk-form-field label="المنفذ">
-            <uisdk-text-input control-id="networkPort" input-type="number" value="10000"></uisdk-text-input>
+          <uisdk-form-field label="بورت الباكند">
+            <uisdk-text-input control-id="backendPort" input-type="number" value="10000"></uisdk-text-input>
+          </uisdk-form-field>
+          <uisdk-form-field label="بورت الواجهة">
+            <uisdk-text-input control-id="frontendPort" input-type="number" value="10000"></uisdk-text-input>
           </uisdk-form-field>
         </div>
         <div class="uisdk-filter-toolbar uisdk-settings-filter">
@@ -242,9 +245,11 @@
     allowRules = (settings.network?.allowlist || []).map((rule) => ({host: rule.host, enabled: rule.enabled !== false}));
     denyRules = (settings.network?.denylist || []).map((rule) => ({host: rule.host, enabled: rule.enabled !== false}));
     const host = settings.network?.hosts?.[0] || "127.0.0.1";
-    const port = settings.network?.ports?.[0] || 10000;
+    const backendPort = settings.network?.backendPort || settings.network?.ports?.[0] || 10000;
+    const frontendPort = settings.network?.frontendPort || settings.network?.ports?.[1] || backendPort;
     document.querySelector("uisdk-text-input[control-id='networkHost']").value = host;
-    document.querySelector("uisdk-text-input[control-id='networkPort']").value = String(port);
+    document.querySelector("uisdk-text-input[control-id='backendPort']").value = String(backendPort);
+    document.querySelector("uisdk-text-input[control-id='frontendPort']").value = String(frontendPort);
     document.getElementById("networkMonitor").checked = settings.network?.monitorEnabled !== false;
     document.querySelector("uisdk-text-input[control-id='legalName']").value = settings.identity?.legalName || "";
     document.querySelector("uisdk-text-input[control-id='commercialName']").value = settings.identity?.commercialName || "";
@@ -272,7 +277,12 @@
     return {
       network: {
         hosts: [document.querySelector("uisdk-text-input[control-id='networkHost']").value.trim()].filter(Boolean),
-        ports: [Number(document.querySelector("uisdk-text-input[control-id='networkPort']").value || 10000)],
+        ports: [
+          Number(document.querySelector("uisdk-text-input[control-id='backendPort']").value || 10000),
+          Number(document.querySelector("uisdk-text-input[control-id='frontendPort']").value || 10000)
+        ],
+        backendPort: Number(document.querySelector("uisdk-text-input[control-id='backendPort']").value || 10000),
+        frontendPort: Number(document.querySelector("uisdk-text-input[control-id='frontendPort']").value || 10000),
         monitorEnabled: document.getElementById("networkMonitor").checked,
         allowlist: allowRules,
         denylist: denyRules,
