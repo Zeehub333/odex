@@ -43,3 +43,7 @@ Winget على Windows أو مدير الحزم المناسب على Linux/macOS
 - سكربت البناء: `_scripts\build-osm-inno.bat`
 - المثبت الناتج: `_scripts\dist\osm-setup.exe`
 - المثبت في الجذر: `osm-inno-setup.exe`
+
+# OSM window
+- نافذة خدمة Windows: `_scripts\osm-window.exe`
+- سكربت البناء: `_scripts\build-osm-window.bat`
