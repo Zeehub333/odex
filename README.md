@@ -33,3 +33,7 @@
 
 يتحقق الإعداد أولاً من `go` و`node` و`npm`. إذا غاب أحدها، يحاول Setup تثبيته عبر
 Winget على Windows أو مدير الحزم المناسب على Linux/macOS.
+
+# Windows setup executable
+- أنشئ الملف: `_scripts\build-osm-setup.bat`
+- النسخة النهائية: `_scripts\osm-setup.exe`
