@@ -6,19 +6,54 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
 	"time"
-
-	"github.com/lxn/walk"
+	"unsafe"
 )
 
-var osmProcess *os.Process
+var (
+	user32           = syscall.NewLazyDLL("user32.dll")
+	kernel32         = syscall.NewLazyDLL("kernel32.dll")
+	shell32          = syscall.NewLazyDLL("shell32.dll")
+	createWindowEx   = user32.NewProc("CreateWindowExW")
+	registerClass    = user32.NewProc("RegisterClassExW")
+	defWindowProc    = user32.NewProc("DefWindowProcW")
+	postQuitMessage  = user32.NewProc("PostQuitMessage")
+	getMessage       = user32.NewProc("GetMessageW")
+	translateMessage = user32.NewProc("TranslateMessage")
+	dispatchMessage  = user32.NewProc("DispatchMessageW")
+	showWindow       = user32.NewProc("ShowWindow")
+	updateWindow     = user32.NewProc("UpdateWindow")
+	loadCursor       = user32.NewProc("LoadCursorW")
+	sendMessage      = user32.NewProc("SendMessageW")
+	setWindowText    = user32.NewProc("SetWindowTextW")
+	getWindowText    = user32.NewProc("GetWindowTextW")
+	getModuleHandle  = kernel32.NewProc("GetModuleHandleW")
+	setTimer         = user32.NewProc("SetTimer")
+	killTimer        = user32.NewProc("KillTimer")
+	shellExecute     = shell32.NewProc("ShellExecuteW")
+)
+
+const (
+	wcMain         = "OSM_WINDOW"
+	idPort         = 1001
+	idStatus       = 1002
+	idStart        = 1003
+	idStop         = 1004
+	idUpdate       = 1005
+	idBrowser      = 1006
+	idRemoteName   = 1007
+	idRemoteURL    = 1008
+	idAddRemote    = 1009
+	idRemoveRemote = 1010
+	idRemoteList   = 1011
+)
 
 type remoteHost struct {
 	Name    string `json:"name"`
@@ -29,6 +64,87 @@ type remoteHost struct {
 type windowConfig struct {
 	Port        int          `json:"port"`
 	RemoteHosts []remoteHost `json:"remoteHosts"`
+}
+
+type wndClassEx struct {
+	Size       uint32
+	Style      uint32
+	WndProc    uintptr
+	ClsExtra   int32
+	WndExtra   int32
+	Instance   uintptr
+	Icon       uintptr
+	Cursor     uintptr
+	Background uintptr
+	MenuName   uintptr
+	ClassName  uintptr
+	IconSm     uintptr
+}
+
+type msg struct {
+	Hwnd    uintptr
+	Message uint32
+	WParam  uintptr
+	LParam  uintptr
+	Time    uint32
+	Pt      struct {
+		X int32
+		Y int32
+	}
+}
+
+var (
+	activeWindow    uintptr
+	portEdit        uintptr
+	statusLabel     uintptr
+	remoteNameEdit  uintptr
+	remoteURLEdit   uintptr
+	remoteList      uintptr
+	activeProcess   *os.Process
+	currentConfig   = windowConfig{Port: 10000, RemoteHosts: []remoteHost{}}
+	wndProcCallback uintptr
+)
+
+func utf16Ptr(value string) *uint16 {
+	p, _ := syscall.UTF16PtrFromString(value)
+	return p
+}
+
+func callCreateWindow(parent uintptr, className, title string, style, exStyle uint32, x, y, width, height int, id uintptr) uintptr {
+	instance, _, _ := getModuleHandle.Call(0)
+	h, _, _ := createWindowEx.Call(
+		uintptr(exStyle),
+		uintptr(unsafe.Pointer(utf16Ptr(className))),
+		uintptr(unsafe.Pointer(utf16Ptr(title))),
+		uintptr(style),
+		uintptr(x),
+		uintptr(y),
+		uintptr(width),
+		uintptr(height),
+		parent,
+		id,
+		instance,
+		0,
+	)
+	return h
+}
+
+func setText(hwnd uintptr, text string) {
+	setWindowText.Call(hwnd, uintptr(unsafe.Pointer(utf16Ptr(text))))
+}
+
+func getText(hwnd uintptr) string {
+	buf := make([]uint16, 2048)
+	n, _, _ := getWindowText.Call(hwnd, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
+	if n == 0 {
+		return ""
+	}
+	return syscall.UTF16ToString(buf[:n])
+}
+
+func sendText(hwnd uintptr, message uint32, wParam, lParam uintptr) uintptr {
+	r, _, _ := sendMessage.Call(hwnd, uintptr(message), wParam, lParam)
+	return r
 }
 
 func configPath() (string, error) {
@@ -43,7 +159,7 @@ func configPath() (string, error) {
 	return filepath.Join(dir, "osm-window.json"), nil
 }
 
-func loadWindowConfig() windowConfig {
+func loadConfig() windowConfig {
 	config := windowConfig{Port: 10000, RemoteHosts: []remoteHost{}}
 	path, err := configPath()
 	if err == nil {
@@ -58,7 +174,7 @@ func loadWindowConfig() windowConfig {
 	return config
 }
 
-func saveWindowConfig(config windowConfig) error {
+func saveConfig(config windowConfig) error {
 	path, err := configPath()
 	if err != nil {
 		return err
@@ -70,12 +186,13 @@ func saveWindowConfig(config windowConfig) error {
 	return os.WriteFile(path, append(data, '\n'), 0600)
 }
 
-func findOSMExe() (string, error) {
+func findOSM() (string, error) {
 	if exe, err := exec.LookPath("osm.exe"); err == nil {
 		return exe, nil
 	}
-	if base, err := os.UserHomeDir(); err == nil {
-		candidate := filepath.Join(base, "AppData", "Local", "odex", "bin", "osm.exe")
+	home, err := os.UserHomeDir()
+	if err == nil {
+		candidate := filepath.Join(home, "AppData", "Local", "odex", "bin", "osm.exe")
 		if _, err := os.Stat(candidate); err == nil {
 			return candidate, nil
 		}
@@ -88,54 +205,6 @@ func findOSMExe() (string, error) {
 		}
 	}
 	return "", fmt.Errorf("osm.exe not found")
-}
-
-func startService(port int) error {
-	osmExe, err := findOSMExe()
-	if err != nil {
-		return err
-	}
-	cmd := exec.Command(osmExe, "run", "--port", strconv.Itoa(port))
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-	if err := cmd.Start(); err != nil {
-		return err
-	}
-	osmProcess = cmd.Process
-	go func() { _ = cmd.Wait() }()
-	return nil
-}
-
-func stopService() error {
-	if osmProcess != nil {
-		err := osmProcess.Kill()
-		osmProcess = nil
-		return err
-	}
-	cmd := exec.Command("taskkill", "/PID")
-	_ = cmd
-	entries, err := os.ReadDir(filepath.Join(os.TempDir(), "odex"))
-	_ = entries
-	return err
-}
-
-func openBrowser(port int) error {
-	url := fmt.Sprintf("http://127.0.0.1:%d/core", port)
-	return exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
-}
-
-func updateApp() error {
-	root, err := findProjectRoot()
-	if err != nil {
-		return err
-	}
-	setup := filepath.Join(root, "_scripts", "setup.ps1")
-	if _, err := os.Stat(setup); err != nil {
-		return fmt.Errorf("setup.ps1 not found")
-	}
-	cmd := exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", setup)
-	cmd.Dir = root
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: false}
-	return cmd.Start()
 }
 
 func findProjectRoot() (string, error) {
@@ -157,126 +226,244 @@ func findProjectRoot() (string, error) {
 	return "", fmt.Errorf("project root not found")
 }
 
-func health(port int) (string, time.Duration) {
+func startService(port int) error {
+	exe, err := findOSM()
+	if err != nil {
+		return err
+	}
+	cmd := exec.Command(exe, "run", "--port", strconv.Itoa(port))
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	activeProcess = cmd.Process
+	go func() { _ = cmd.Wait() }()
+	return nil
+}
+
+func stopService() error {
+	if activeProcess == nil {
+		return fmt.Errorf("service is not running")
+	}
+	err := activeProcess.Kill()
+	activeProcess = nil
+	return err
+}
+
+func updateApp() error {
+	root, err := findProjectRoot()
+	if err != nil {
+		return err
+	}
+	setup := filepath.Join(root, "_scripts", "setup.ps1")
+	if _, err := os.Stat(setup); err != nil {
+		return fmt.Errorf("setup.ps1 not found")
+	}
+	cmd := exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", setup)
+	cmd.Dir = root
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: false}
+	return cmd.Start()
+}
+
+func openBrowser(port int) error {
+	target := fmt.Sprintf("http://127.0.0.1:%d/core", port)
+	r1, _, err := shellExecute.Call(
+		0,
+		uintptr(unsafe.Pointer(utf16Ptr("open"))),
+		uintptr(unsafe.Pointer(utf16Ptr(target))),
+		0,
+		0,
+		uintptr(1),
+	)
+	if r1 <= 32 {
+		return err
+	}
+	return nil
+}
+
+func probe(port int) (string, int64) {
 	start := time.Now()
 	client := http.Client{Timeout: 2 * time.Second}
 	resp, err := client.Get(fmt.Sprintf("http://127.0.0.1:%d/health", port))
 	if err != nil {
-		return "down", time.Since(start)
+		return "down", time.Since(start).Milliseconds()
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return "down", time.Since(start)
+		return "down", time.Since(start).Milliseconds()
 	}
-	return "up", time.Since(start)
+	return "up", time.Since(start).Milliseconds()
 }
 
-func main() {
-	if runtime.GOOS != "windows" {
-		fmt.Fprintln(os.Stderr, "OSM window requires Windows")
-		os.Exit(1)
+func refreshRemoteList() {
+	sendText(remoteList, 0x0184, 0, 0)
+	for _, host := range currentConfig.RemoteHosts {
+		text := host.Name + " - " + host.URL
+		sendText(remoteList, 0x0180, 0, uintptr(unsafe.Pointer(utf16Ptr(text))))
 	}
-	config := loadWindowConfig()
+}
 
-	var portEdit *walk.LineEdit
-	var statusLabel *walk.Label
-	var remoteEdit *walk.LineEdit
-	var remoteNameEdit *walk.LineEdit
-
-	mainWindow, err := walk.NewMainWindow()
+func validRemote(raw string) bool {
+	parsed, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil {
-		panic(err)
+		return false
 	}
-	defer mainWindow.Dispose()
+	return (parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Host != ""
+}
 
-	mainWindow.SetTitle("OSM")
-	mainWindow.SetSize(walk.Size{Width: 620, Height: 480})
-
-	statusLabel, _ = walk.NewLabel(mainWindow)
-	statusLabel.SetText("down")
-
-	portEdit, _ = walk.NewLineEdit(mainWindow)
-	portEdit.SetText(strconv.Itoa(config.Port))
-
-	startButton, _ := walk.NewPushButton(mainWindow)
-	startButton.SetText("تشغيل الخدمة")
-	startButton.Clicked().Attach(func() {
-		port, err := strconv.Atoi(strings.TrimSpace(portEdit.Text()))
+func onCommand(wParam uintptr) {
+	switch wParam & 0xffff {
+	case idStart:
+		port, err := strconv.Atoi(strings.TrimSpace(getText(portEdit)))
 		if err != nil {
-			statusLabel.SetText("invalid port")
+			setText(statusLabel, "invalid port")
 			return
 		}
 		if err := startService(port); err != nil {
-			statusLabel.SetText("error")
+			setText(statusLabel, "error")
 			return
 		}
-		config.Port = port
-		_ = saveWindowConfig(config)
-		status, latency := health(port)
-		statusLabel.SetText(fmt.Sprintf("%s • %dms", status, latency.Milliseconds()))
-	})
-
-	stopButton, _ := walk.NewPushButton(mainWindow)
-	stopButton.SetText("ايقاف الخدمة")
-	stopButton.Clicked().Attach(func() {
+		currentConfig.Port = port
+		_ = saveConfig(currentConfig)
+		status, latency := probe(port)
+		setText(statusLabel, fmt.Sprintf("%s • %dms", status, latency))
+	case idStop:
 		if err := stopService(); err != nil {
-			statusLabel.SetText("error")
+			setText(statusLabel, "error")
 		} else {
-			statusLabel.SetText("down")
+			setText(statusLabel, "down")
 		}
-	})
-
-	browserButton, _ := walk.NewPushButton(mainWindow)
-	browserButton.SetText("تشغيل المتصفح")
-	browserButton.Clicked().Attach(func() {
-		port, _ := strconv.Atoi(strings.TrimSpace(portEdit.Text()))
-		if port < 1 {
-			port = config.Port
+	case idUpdate:
+		if err := updateApp(); err != nil {
+			setText(statusLabel, "error")
+		} else {
+			setText(statusLabel, "updating")
 		}
-		_ = openBrowser(port)
-	})
-
-	updateButton, _ := walk.NewPushButton(mainWindow)
-	updateButton.SetText("تحديث التطبيق")
-	updateButton.Clicked().Attach(func() {
-		_ = updateApp()
-		statusLabel.SetText("updating")
-	})
-
-	remoteNameEdit, _ = walk.NewLineEdit(mainWindow)
-	remoteNameEdit.SetText("")
-	remoteEdit, _ = walk.NewLineEdit(mainWindow)
-	remoteEdit.SetText("")
-
-	addRemote, _ := walk.NewPushButton(mainWindow)
-	addRemote.SetText("اضافة هوست بعيد")
-	addRemote.Clicked().Attach(func() {
-		name := strings.TrimSpace(remoteNameEdit.Text())
-		url := strings.TrimSpace(remoteEdit.Text())
-		if name == "" || url == "" {
-			statusLabel.SetText("host required")
+	case idBrowser:
+		port, err := strconv.Atoi(strings.TrimSpace(getText(portEdit)))
+		if err != nil {
+			port = currentConfig.Port
+		}
+		if err := openBrowser(port); err != nil {
+			setText(statusLabel, "browser error")
+		}
+	case idAddRemote:
+		name := strings.TrimSpace(getText(remoteNameEdit))
+		remoteURL := strings.TrimSpace(getText(remoteURLEdit))
+		if name == "" || !validRemote(remoteURL) {
+			setText(statusLabel, "invalid remote")
 			return
 		}
-		config.RemoteHosts = append(config.RemoteHosts, remoteHost{Name: name, URL: url, Enabled: true})
-		_ = saveWindowConfig(config)
-		statusLabel.SetText("host added")
-	})
-
-	removeRemote, _ := walk.NewPushButton(mainWindow)
-	removeRemote.SetText("حذف هوست بعيد")
-	removeRemote.Clicked().Attach(func() {
-		name := strings.TrimSpace(remoteNameEdit.Text())
-		filtered := config.RemoteHosts[:0]
-		for _, host := range config.RemoteHosts {
-			if host.Name != name {
-				filtered = append(filtered, host)
+		for _, host := range currentConfig.RemoteHosts {
+			if host.Name == name || host.URL == remoteURL {
+				setText(statusLabel, "remote already exists")
+				return
 			}
 		}
-		config.RemoteHosts = filtered
-		_ = saveWindowConfig(config)
-		statusLabel.SetText("host removed")
-	})
+		currentConfig.RemoteHosts = append(currentConfig.RemoteHosts, remoteHost{Name: name, URL: remoteURL, Enabled: true})
+		_ = saveConfig(currentConfig)
+		refreshRemoteList()
+		setText(statusLabel, "remote added")
+	case idRemoveRemote:
+		index, _, _ := sendMessage.Call(remoteList, 0x0188, 0, 0)
+		if index == ^uintptr(0) {
+			setText(statusLabel, "select remote")
+			return
+		}
+		if int(index) >= len(currentConfig.RemoteHosts) {
+			setText(statusLabel, "select remote")
+			return
+		}
+		currentConfig.RemoteHosts = append(currentConfig.RemoteHosts[:int(index)], currentConfig.RemoteHosts[int(index)+1:]...)
+		_ = saveConfig(currentConfig)
+		refreshRemoteList()
+		setText(statusLabel, "remote removed")
+	}
+}
 
-	mainWindow.Show()
-	mainWindow.Run()
+func wndProc(hwnd uintptr, msgNum uint32, wParam, lParam uintptr) uintptr {
+	switch msgNum {
+	case 0x0002:
+		killTimer.Call(hwnd, 1)
+		postQuitMessage.Call(0)
+	case 0x0111:
+		onCommand(wParam)
+	case 0x0113:
+		port, err := strconv.Atoi(strings.TrimSpace(getText(portEdit)))
+		if err != nil {
+			port = currentConfig.Port
+		}
+		status, latency := probe(port)
+		setText(statusLabel, fmt.Sprintf("%s • %dms", status, latency))
+	}
+	r, _, _ := defWindowProc.Call(hwnd, uintptr(msgNum), wParam, lParam)
+	return r
+}
+
+func main() {
+	currentConfig = loadConfig()
+
+	instance, _, _ := getModuleHandle.Call(0)
+	cursor, _, _ := loadCursor.Call(0, 32512)
+	className := utf16Ptr(wcMain)
+	wndProcCallback = syscall.NewCallback(wndProc)
+
+	class := wndClassEx{
+		Size:       uint32(unsafe.Sizeof(wndClassEx{})),
+		Style:      0,
+		WndProc:    wndProcCallback,
+		Instance:   instance,
+		Cursor:     cursor,
+		Background: 5,
+		ClassName:  uintptr(unsafe.Pointer(className)),
+	}
+	registerClass.Call(uintptr(unsafe.Pointer(&class)))
+
+	hwnd, _, _ := createWindowEx.Call(
+		0,
+		uintptr(unsafe.Pointer(className)),
+		uintptr(unsafe.Pointer(utf16Ptr("OSM"))),
+		0x10CF0000,
+		uintptr(100),
+		uintptr(100),
+		uintptr(620),
+		uintptr(480),
+		0,
+		0,
+		instance,
+		0,
+	)
+	activeWindow = hwnd
+
+	callCreateWindow(hwnd, "STATIC", "المنفذ", 0x50000000, 0, 20, 18, 100, 20, 0)
+	portEdit = callCreateWindow(hwnd, "EDIT", strconv.Itoa(currentConfig.Port), 0x50010080, 0, 20, 42, 180, 24, idPort)
+	statusLabel = callCreateWindow(hwnd, "STATIC", "down", 0x50000000, 0, 220, 42, 180, 24, idStatus)
+
+	callCreateWindow(hwnd, "BUTTON", "تشغيل الخدمة", 0x50010000, 0, 20, 82, 130, 32, idStart)
+	callCreateWindow(hwnd, "BUTTON", "ايقاف الخدمة", 0x50010000, 0, 160, 82, 130, 32, idStop)
+	callCreateWindow(hwnd, "BUTTON", "تحديث التطبيق", 0x50010000, 0, 300, 82, 130, 32, idUpdate)
+	callCreateWindow(hwnd, "BUTTON", "تشغيل المتصفح", 0x50010000, 0, 440, 82, 130, 32, idBrowser)
+
+	callCreateWindow(hwnd, "STATIC", "هوست بعيد", 0x50000000, 0, 20, 132, 180, 20, 0)
+	remoteNameEdit = callCreateWindow(hwnd, "EDIT", "", 0x50010080, 0, 20, 156, 180, 24, idRemoteName)
+	remoteURLEdit = callCreateWindow(hwnd, "EDIT", "", 0x50010080, 0, 210, 156, 360, 24, idRemoteURL)
+	callCreateWindow(hwnd, "BUTTON", "اضافة", 0x50010000, 0, 20, 194, 100, 32, idAddRemote)
+	callCreateWindow(hwnd, "BUTTON", "حذف", 0x50010000, 0, 130, 194, 100, 32, idRemoveRemote)
+
+	remoteList = callCreateWindow(hwnd, "LISTBOX", "", 0x50010041, 0, 20, 238, 550, 160, idRemoteList)
+	refreshRemoteList()
+
+	showWindow.Call(hwnd, 5)
+	updateWindow.Call(hwnd)
+	setTimer.Call(hwnd, 1, 5000, 0)
+
+	var message msg
+	for {
+		r, _, _ := getMessage.Call(uintptr(unsafe.Pointer(&message)), 0, 0, 0)
+		if r == 0 {
+			break
+		}
+		translateMessage.Call(uintptr(unsafe.Pointer(&message)))
+		dispatchMessage.Call(uintptr(unsafe.Pointer(&message)))
+	}
 }
