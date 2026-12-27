@@ -82,61 +82,61 @@ type Config struct {
 }
 
 type CoreSettings struct {
-	Network CoreNetworkSettings `json:"network"`
-	Package CorePackageSettings `json:"package"`
-	Identity CoreIdentitySettings `json:"identity"`
+	Network    CoreNetworkSettings    `json:"network"`
+	Package    CorePackageSettings    `json:"package"`
+	Identity   CoreIdentitySettings   `json:"identity"`
 	FiscalYear CoreFiscalYearSettings `json:"fiscalYear"`
-	Users []CoreUserSettings `json:"users"`
-	Roles []CoreRoleSettings `json:"roles"`
-	UpdatedAt string `json:"updatedAt"`
+	Users      []CoreUserSettings     `json:"users"`
+	Roles      []CoreRoleSettings     `json:"roles"`
+	UpdatedAt  string                 `json:"updatedAt"`
 }
 
 type CoreUserSettings struct {
-	Username string `json:"username"`
-	DisplayName string `json:"displayName"`
-	Roles []string `json:"roles"`
-	Status string `json:"status"`
+	Username    string   `json:"username"`
+	DisplayName string   `json:"displayName"`
+	Roles       []string `json:"roles"`
+	Status      string   `json:"status"`
 }
 
 type CoreRoleSettings struct {
-	Name string `json:"name"`
+	Name        string   `json:"name"`
 	Permissions []string `json:"permissions"`
 }
 
 type CoreNetworkSettings struct {
-	Hosts []string `json:"hosts"`
-	Ports []int `json:"ports"`
-	MonitorEnabled bool `json:"monitorEnabled"`
-	Allowlist []CoreHostRule `json:"allowlist"`
-	Denylist []CoreHostRule `json:"denylist"`
-	Priority string `json:"priority"`
+	Hosts          []string       `json:"hosts"`
+	Ports          []int          `json:"ports"`
+	MonitorEnabled bool           `json:"monitorEnabled"`
+	Allowlist      []CoreHostRule `json:"allowlist"`
+	Denylist       []CoreHostRule `json:"denylist"`
+	Priority       string         `json:"priority"`
 }
 
 type CoreHostRule struct {
-	Host string `json:"host"`
-	Enabled bool `json:"enabled"`
+	Host    string `json:"host"`
+	Enabled bool   `json:"enabled"`
 }
 
 type CorePackageSettings struct {
-	MaxPackages int `json:"maxPackages"`
-	AllowActivation bool `json:"allowActivation"`
-	AllowLock bool `json:"allowLock"`
-	LoadPriority string `json:"loadPriority"`
+	MaxPackages     int    `json:"maxPackages"`
+	AllowActivation bool   `json:"allowActivation"`
+	AllowLock       bool   `json:"allowLock"`
+	LoadPriority    string `json:"loadPriority"`
 }
 
 type CoreIdentitySettings struct {
-	LegalName string `json:"legalName"`
+	LegalName      string `json:"legalName"`
 	CommercialName string `json:"commercialName"`
-	TaxID string `json:"taxId"`
-	CountryCode string `json:"countryCode"`
-	CurrencyCode string `json:"currencyCode"`
-	FiscalYearKey string `json:"fiscalYearKey"`
+	TaxID          string `json:"taxId"`
+	CountryCode    string `json:"countryCode"`
+	CurrencyCode   string `json:"currencyCode"`
+	FiscalYearKey  string `json:"fiscalYearKey"`
 }
 
 type CoreFiscalYearSettings struct {
-	StartMonth int `json:"startMonth"`
-	StartDay int `json:"startDay"`
-	Locked bool `json:"locked"`
+	StartMonth int  `json:"startMonth"`
+	StartDay   int  `json:"startDay"`
+	Locked     bool `json:"locked"`
 }
 
 func baseDir() (string, error) {
@@ -1621,13 +1621,13 @@ func coreSettingsPath() (string, error) {
 
 func defaultCoreSettings() CoreSettings {
 	return CoreSettings{
-		Network: CoreNetworkSettings{Hosts: []string{"127.0.0.1"}, Ports: []int{10000}, MonitorEnabled: true, Allowlist: []CoreHostRule{}, Denylist: []CoreHostRule{}, Priority: "deny"},
-		Package: CorePackageSettings{MaxPackages: 100, AllowActivation: true, AllowLock: true, LoadPriority: "order"},
-		Identity: CoreIdentitySettings{},
+		Network:    CoreNetworkSettings{Hosts: []string{"127.0.0.1"}, Ports: []int{10000}, MonitorEnabled: true, Allowlist: []CoreHostRule{}, Denylist: []CoreHostRule{}, Priority: "deny"},
+		Package:    CorePackageSettings{MaxPackages: 100, AllowActivation: true, AllowLock: true, LoadPriority: "order"},
+		Identity:   CoreIdentitySettings{},
 		FiscalYear: CoreFiscalYearSettings{StartMonth: 1, StartDay: 1, Locked: false},
-		Users: []CoreUserSettings{},
-		Roles: []CoreRoleSettings{},
-		UpdatedAt: time.Now().UTC().Format(time.RFC3339),
+		Users:      []CoreUserSettings{},
+		Roles:      []CoreRoleSettings{},
+		UpdatedAt:  time.Now().UTC().Format(time.RFC3339),
 	}
 }
 
@@ -1785,13 +1785,13 @@ func appendCoreNetworkDebug(level, host, event, status string, details map[strin
 	coreNetworkProbeMu.Lock()
 	defer coreNetworkProbeMu.Unlock()
 	entry := map[string]any{
-		"id": fmt.Sprintf("%d", time.Now().UnixNano()),
+		"id":        fmt.Sprintf("%d", time.Now().UnixNano()),
 		"timestamp": time.Now().UTC().Format(time.RFC3339),
-		"level": level,
-		"host": host,
-		"event": event,
-		"status": status,
-		"details": details,
+		"level":     level,
+		"host":      host,
+		"event":     event,
+		"status":    status,
+		"details":   details,
 	}
 	coreNetworkDebugEvents = append(coreNetworkDebugEvents, entry)
 	if len(coreNetworkDebugEvents) > 500 {
@@ -1808,13 +1808,13 @@ func appendCoreLog(category, action, actor, status string, details map[string]an
 		return
 	}
 	entry := map[string]any{
-		"id": fmt.Sprintf("%d", time.Now().UnixNano()),
+		"id":        fmt.Sprintf("%d", time.Now().UnixNano()),
 		"timestamp": time.Now().UTC().Format(time.RFC3339),
-		"category": category,
-		"action": action,
-		"actor": actor,
-		"status": status,
-		"details": details,
+		"category":  category,
+		"action":    action,
+		"actor":     actor,
+		"status":    status,
+		"details":   details,
 	}
 	data, _ := json.Marshal(entry)
 	path := filepath.Join(dir, "core-system.log")
@@ -1929,12 +1929,12 @@ func coreNetworkProbeAPIHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	sample := map[string]any{
 		"timestamp": time.Now().UTC().Format(time.RFC3339),
-		"host": host,
+		"host":      host,
 		"latencyMs": latency,
-		"success": status != "down",
-		"status": status,
-		"match": match,
-		"allowed": allowed,
+		"success":   status != "down",
+		"status":    status,
+		"match":     match,
+		"allowed":   allowed,
 	}
 	coreNetworkProbeMu.Lock()
 	coreNetworkProbeHistory = append(coreNetworkProbeHistory, sample)
@@ -1991,10 +1991,10 @@ func coreHealthAPIHandler(w http.ResponseWriter, r *http.Request) {
 		resp.Body.Close()
 	}
 	_ = json.NewEncoder(w).Encode(map[string]any{
-		"status": status,
+		"status":    status,
 		"latencyMs": latency,
-		"hosts": settings.Network.Hosts,
-		"ports": settings.Network.Ports,
+		"hosts":     settings.Network.Hosts,
+		"ports":     settings.Network.Ports,
 		"timestamp": time.Now().UTC().Format(time.RFC3339),
 	})
 }
@@ -2006,7 +2006,7 @@ func coreSeedAPIHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Scope string `json:"scope"`
+		Scope   string `json:"scope"`
 		Package string `json:"package,omitempty"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -2046,8 +2046,12 @@ func coreLogsAPIHandler(w http.ResponseWriter, r *http.Request) {
 	category := strings.TrimSpace(r.URL.Query().Get("category"))
 	pageSize, _ := strconv.Atoi(r.URL.Query().Get("pageSize"))
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
-	if pageSize < 1 || pageSize > 200 { pageSize = 50 }
-	if page < 1 { page = 1 }
+	if pageSize < 1 || pageSize > 200 {
+		pageSize = 50
+	}
+	if page < 1 {
+		page = 1
+	}
 	data, err := os.ReadFile(filepath.Join(dir, "core-system.log"))
 	if errors.Is(err, os.ErrNotExist) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"items": []any{}, "page": page, "pageSize": pageSize, "total": 0})
@@ -2059,17 +2063,27 @@ func coreLogsAPIHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
 	items := make([]map[string]any, 0)
-	for i := len(lines)-1; i >= 0; i-- {
-		if strings.TrimSpace(lines[i]) == "" { continue }
+	for i := len(lines) - 1; i >= 0; i-- {
+		if strings.TrimSpace(lines[i]) == "" {
+			continue
+		}
 		var item map[string]any
-		if json.Unmarshal([]byte(lines[i]), &item) != nil { continue }
-		if category != "" && fmt.Sprint(item["category"]) != category { continue }
+		if json.Unmarshal([]byte(lines[i]), &item) != nil {
+			continue
+		}
+		if category != "" && fmt.Sprint(item["category"]) != category {
+			continue
+		}
 		items = append(items, item)
 	}
-	start := (page-1)*pageSize
-	if start > len(items) { start = len(items) }
-	end := start+pageSize
-	if end > len(items) { end = len(items) }
+	start := (page - 1) * pageSize
+	if start > len(items) {
+		start = len(items)
+	}
+	end := start + pageSize
+	if end > len(items) {
+		end = len(items)
+	}
 	_ = json.NewEncoder(w).Encode(map[string]any{"items": items[start:end], "page": page, "pageSize": pageSize, "total": len(items)})
 }
 
@@ -2078,34 +2092,54 @@ func addZipFiles(root string, zw *zip.Writer, allowedRoots []string) error {
 		fullRoot := filepath.Join(root, relRoot)
 		info, err := os.Stat(fullRoot)
 		if err != nil {
-			if errors.Is(err, os.ErrNotExist) { continue }
+			if errors.Is(err, os.ErrNotExist) {
+				continue
+			}
 			return err
 		}
 		if !info.IsDir() {
 			data, err := os.ReadFile(fullRoot)
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 			h := &zip.FileHeader{Name: filepath.ToSlash(relRoot), Method: zip.Deflate}
 			h.SetMode(0644)
 			w, err := zw.CreateHeader(h)
-			if err != nil { return err }
-			if _, err := w.Write(data); err != nil { return err }
+			if err != nil {
+				return err
+			}
+			if _, err := w.Write(data); err != nil {
+				return err
+			}
 			continue
 		}
 		err = filepath.WalkDir(fullRoot, func(path string, entry fs.DirEntry, walkErr error) error {
-			if walkErr != nil { return walkErr }
-			if entry.IsDir() { return nil }
+			if walkErr != nil {
+				return walkErr
+			}
+			if entry.IsDir() {
+				return nil
+			}
 			data, err := os.ReadFile(path)
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 			rel, err := filepath.Rel(root, path)
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 			h := &zip.FileHeader{Name: filepath.ToSlash(rel), Method: zip.Deflate}
 			h.SetMode(0644)
 			w, err := zw.CreateHeader(h)
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 			_, err = w.Write(data)
 			return err
 		})
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -2225,11 +2259,11 @@ func coreRestoreAPIHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer os.RemoveAll(restoreRoot)
 	allowedPrefix := map[string]bool{
-		"core/localize/": true,
+		"core/localize/":         true,
 		"packages/rex/localize/": true,
-		"packages/rex/data/": true,
-		"migrations/": true,
-		"manifest/": true,
+		"packages/rex/data/":     true,
+		"migrations/":            true,
+		"manifest/":              true,
 	}
 	for _, entry := range reader.File {
 		name := strings.TrimPrefix(filepath.ToSlash(entry.Name), "./")
@@ -2300,7 +2334,7 @@ func coreRestoreAPIHandler(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		_ = os.RemoveAll(dest+".odex-rollback")
+		_ = os.RemoveAll(dest + ".odex-rollback")
 	}
 	if manifest := filepath.Join(restoreRoot, "manifest", "core-settings.json"); fileExists(manifest) {
 		data, err := os.ReadFile(manifest)
@@ -2320,6 +2354,205 @@ func fileExists(path string) bool {
 	return err == nil && !info.IsDir()
 }
 
+type GitCredentialConfig struct {
+	Repository string `json:"repository"`
+	Username   string `json:"username,omitempty"`
+	RemoteName string `json:"remoteName"`
+	UpdatedAt  string `json:"updatedAt"`
+}
+
+func gitCredentialConfigPath() (string, error) {
+	dir, err := baseDir()
+	if err != nil {
+		return "", err
+	}
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "git.json"), nil
+}
+
+func saveGitCredentialConfig(config GitCredentialConfig) error {
+	path, err := gitCredentialConfigPath()
+	if err != nil {
+		return err
+	}
+	config.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
+	data, err := json.MarshalIndent(config, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(data, '\n'), 0600)
+}
+
+func loadGitCredentialConfig() (GitCredentialConfig, error) {
+	path, err := gitCredentialConfigPath()
+	if err != nil {
+		return GitCredentialConfig{}, err
+	}
+	data, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return GitCredentialConfig{}, nil
+	}
+	if err != nil {
+		return GitCredentialConfig{}, err
+	}
+	var config GitCredentialConfig
+	if err := json.Unmarshal(data, &config); err != nil {
+		return GitCredentialConfig{}, err
+	}
+	return config, nil
+}
+
+func gitProjectRoot() (string, error) {
+	dir, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	cmd := exec.Command("git", "-C", dir, "rev-parse", "--show-toplevel")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return "", fmt.Errorf("git repository not found: %s", strings.TrimSpace(string(out)))
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
+func runGit(root string, args ...string) (string, error) {
+	cmdArgs := append([]string{"-C", root}, args...)
+	cmd := exec.Command("git", cmdArgs...)
+	cmd.Env = os.Environ()
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		text := strings.TrimSpace(string(out))
+		if text == "" {
+			text = err.Error()
+		}
+		return text, fmt.Errorf("git %s failed: %s", strings.Join(args, " "), text)
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
+func gitAddGit(args []string) error {
+	repository, ok := flagValue(args, "repo")
+	if !ok {
+		repository, ok = flagValue(args, "link")
+	}
+	if !ok || strings.TrimSpace(repository) == "" {
+		return errors.New("usage: osm add-git --repo <url> [--link <url>] [--username <user>] [--password <password>]")
+	}
+	username, _ := flagValue(args, "username")
+	password, _ := flagValue(args, "password")
+	if strings.TrimSpace(username) == "" {
+		username = ""
+	}
+	root, err := gitProjectRoot()
+	if err != nil {
+		return err
+	}
+	if _, err := runGit(root, "remote", "get-url", "origin"); err == nil {
+		if _, err := runGit(root, "remote", "set-url", "origin", repository); err != nil {
+			return err
+		}
+	} else if _, err := runGit(root, "remote", "add", "origin", repository); err != nil {
+		return err
+	}
+	if strings.TrimSpace(username) != "" {
+		if _, err := runGit(root, "config", "credential.username", username); err != nil {
+			return err
+		}
+	}
+	if strings.TrimSpace(password) != "" {
+		if err := configureGitCredentialHelper(username, password); err != nil {
+			return err
+		}
+	}
+	config := GitCredentialConfig{
+		Repository: repository,
+		Username:   username,
+		RemoteName: "origin",
+	}
+	if err := saveGitCredentialConfig(config); err != nil {
+		return err
+	}
+	encoder := json.NewEncoder(os.Stdout)
+	encoder.SetIndent("", "  ")
+	return encoder.Encode(map[string]any{
+		"status":         "ok",
+		"repository":     repository,
+		"username":       username,
+		"passwordStored": false,
+	})
+}
+
+func configureGitCredentialHelper(username, password string) error {
+	if strings.TrimSpace(username) == "" || strings.TrimSpace(password) == "" {
+		return nil
+	}
+	credentialInput := fmt.Sprintf("protocol=https\nhost=github.com\nusername=%s\npassword=%s\n\n", username, password)
+	cmd := exec.Command("git", "credential", "approve")
+	cmd.Stdin = strings.NewReader(credentialInput)
+	cmd.Env = os.Environ()
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("git credential approval failed: %s", strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+func gitPush(args []string) error {
+	commitMessage, _ := flagValue(args, "commitMessage")
+	if strings.TrimSpace(commitMessage) == "" {
+		commitMessage = "chore: update project files"
+	}
+	root, err := gitProjectRoot()
+	if err != nil {
+		return err
+	}
+	if _, err := runGit(root, "add", "-A"); err != nil {
+		return err
+	}
+	staged, err := runGit(root, "diff", "--cached", "--name-only")
+	if err != nil {
+		return err
+	}
+	commit := ""
+	if strings.TrimSpace(staged) != "" {
+		if _, err := runGit(root, "commit", "-m", commitMessage); err != nil {
+			return err
+		}
+		commit, err = runGit(root, "rev-parse", "--short", "HEAD")
+		if err != nil {
+			return err
+		}
+	}
+	if _, err := runGit(root, "push", "-u", "origin", "HEAD"); err != nil {
+		return err
+	}
+	return printJSON(map[string]any{"status": "ok", "commit": commit})
+}
+
+func gitPull(args []string) error {
+	root, err := gitProjectRoot()
+	if err != nil {
+		return err
+	}
+	if _, err := runGit(root, "fetch", "origin"); err != nil {
+		return err
+	}
+	branch, err := runGit(root, "branch", "--show-current")
+	if err != nil {
+		return err
+	}
+	if strings.TrimSpace(branch) == "" {
+		return errors.New("detached HEAD is not supported")
+	}
+	output, err := runGit(root, "pull", "--ff-only", "origin", branch)
+	if err != nil {
+		return err
+	}
+	return printJSON(map[string]any{"status": "ok", "branch": branch, "output": output})
+}
+
 func coreTransferAPIHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	if r.Method != http.MethodPost {
@@ -2328,8 +2561,8 @@ func coreTransferAPIHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	var req struct {
 		TargetOS string `json:"targetOS"`
-		Host string `json:"host"`
-		Port int `json:"port"`
+		Host     string `json:"host"`
+		Port     int    `json:"port"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -2345,11 +2578,11 @@ func coreTransferAPIHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	manifest := map[string]any{
-		"targetOS": target,
-		"host": req.Host,
-		"port": req.Port,
+		"targetOS":  target,
+		"host":      req.Host,
+		"port":      req.Port,
 		"createdAt": time.Now().UTC().Format(time.RFC3339),
-		"dryRun": true,
+		"dryRun":    true,
 	}
 	data, _ := json.MarshalIndent(manifest, "", "  ")
 	sum := sha256.Sum256(data)
@@ -2544,15 +2777,15 @@ func runServer(args []string) error {
 		}
 		http.ServeFile(w, r, filepath.Join(root, "core", "ui", "entity-editor.html"))
 	})
-		http.HandleFunc("/core/settings", func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
-			root, err := projectRoot()
-			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-				return
-			}
-			http.ServeFile(w, r, filepath.Join(root, "core", "ui", "core-settings.html"))
-		})
+	http.HandleFunc("/core/settings", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+		root, err := projectRoot()
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		http.ServeFile(w, r, filepath.Join(root, "core", "ui", "core-settings.html"))
+	})
 	http.HandleFunc("/core/", func(w http.ResponseWriter, r *http.Request) {
 		root, err := projectRoot()
 		if err != nil {
@@ -2742,6 +2975,9 @@ osm entity transfer <entity_key> <app_key> | link-accrual|link-document <entity_
 osm entity bindings <entity_key> --columns <actual,column,names>
 osm document upsert --definition <path> | read <document_key>
 osm list-apps
+osm add-git --repo <url> [--link <url>] [--username <user>] [--password <password>]
+osm push --commitMessage <message>
+osm pull
 osm test-db "<dbname>"`)
 }
 
@@ -2889,6 +3125,12 @@ func main() {
 		} else {
 			err = testDatabase(items[0])
 		}
+	case "add-git":
+		err = gitAddGit(args)
+	case "push":
+		err = gitPush(args)
+	case "pull":
+		err = gitPull(args)
 	case "-h", "--help", "help":
 		usage()
 	case "--version", "version", "verify":
