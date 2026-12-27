@@ -42,7 +42,6 @@ var (
 
 const (
 	wcMain         = "OSM_WINDOW"
-	idPort         = 1001
 	idStatus       = 1002
 	idStart        = 1003
 	idStop         = 1004
@@ -53,6 +52,8 @@ const (
 	idAddRemote    = 1009
 	idRemoveRemote = 1010
 	idRemoteList   = 1011
+	idBackendPort  = 1012
+	idFrontendPort = 1013
 )
 
 type remoteHost struct {
@@ -62,8 +63,10 @@ type remoteHost struct {
 }
 
 type windowConfig struct {
-	Port        int          `json:"port"`
-	RemoteHosts []remoteHost `json:"remoteHosts"`
+	Port         int          `json:"port"`
+	BackendPort  int          `json:"backendPort"`
+	FrontendPort int          `json:"frontendPort"`
+	RemoteHosts  []remoteHost `json:"remoteHosts"`
 }
 
 type wndClassEx struct {
@@ -94,15 +97,16 @@ type msg struct {
 }
 
 var (
-	activeWindow    uintptr
-	portEdit        uintptr
-	statusLabel     uintptr
-	remoteNameEdit  uintptr
-	remoteURLEdit   uintptr
-	remoteList      uintptr
-	activeProcess   *os.Process
-	currentConfig   = windowConfig{Port: 10000, RemoteHosts: []remoteHost{}}
-	wndProcCallback uintptr
+	activeWindow     uintptr
+	backendPortEdit  uintptr
+	frontendPortEdit uintptr
+	statusLabel      uintptr
+	remoteNameEdit   uintptr
+	remoteURLEdit    uintptr
+	remoteList       uintptr
+	activeProcess    *os.Process
+	currentConfig    = windowConfig{Port: 10000, RemoteHosts: []remoteHost{}}
+	wndProcCallback  uintptr
 )
 
 func utf16Ptr(value string) *uint16 {
@@ -160,7 +164,7 @@ func configPath() (string, error) {
 }
 
 func loadConfig() windowConfig {
-	config := windowConfig{Port: 10000, RemoteHosts: []remoteHost{}}
+	config := windowConfig{Port: 10000, BackendPort: 10000, FrontendPort: 10000, RemoteHosts: []remoteHost{}}
 	path, err := configPath()
 	if err == nil {
 		data, err := os.ReadFile(path)
@@ -170,6 +174,12 @@ func loadConfig() windowConfig {
 	}
 	if config.Port < 1 || config.Port > 65535 {
 		config.Port = 10000
+	}
+	if config.BackendPort < 1 || config.BackendPort > 65535 {
+		config.BackendPort = config.Port
+	}
+	if config.FrontendPort < 1 || config.FrontendPort > 65535 {
+		config.FrontendPort = config.Port
 	}
 	return config
 }
@@ -311,21 +321,45 @@ func validRemote(raw string) bool {
 	return (parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Host != ""
 }
 
+func configurePorts(backendPort, frontendPort int) error {
+	exe, err := findOSM()
+	if err != nil {
+		return err
+	}
+	cmd := exec.Command(exe, "config",
+		"--corePort", strconv.Itoa(backendPort),
+		"--uiPort", strconv.Itoa(frontendPort))
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("config failed: %s", strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
 func onCommand(wParam uintptr) {
 	switch wParam & 0xffff {
 	case idStart:
-		port, err := strconv.Atoi(strings.TrimSpace(getText(portEdit)))
-		if err != nil {
-			setText(statusLabel, "invalid port")
+		backendPort, backendErr := strconv.Atoi(strings.TrimSpace(getText(backendPortEdit)))
+		frontendPort, frontendErr := strconv.Atoi(strings.TrimSpace(getText(frontendPortEdit)))
+		if backendErr != nil || frontendErr != nil || backendPort < 1 || frontendPort < 1 ||
+			backendPort > 65535 || frontendPort > 65535 {
+			setText(statusLabel, "invalid ports")
 			return
 		}
-		if err := startService(port); err != nil {
+		if err := configurePorts(backendPort, frontendPort); err != nil {
+			setText(statusLabel, "config error")
+			return
+		}
+		if err := startService(backendPort); err != nil {
 			setText(statusLabel, "error")
 			return
 		}
-		currentConfig.Port = port
+		currentConfig.BackendPort = backendPort
+		currentConfig.FrontendPort = frontendPort
+		currentConfig.Port = backendPort
 		_ = saveConfig(currentConfig)
-		status, latency := probe(port)
+		status, latency := probe(backendPort)
 		setText(statusLabel, fmt.Sprintf("%s • %dms", status, latency))
 	case idStop:
 		if err := stopService(); err != nil {
@@ -340,9 +374,9 @@ func onCommand(wParam uintptr) {
 			setText(statusLabel, "updating")
 		}
 	case idBrowser:
-		port, err := strconv.Atoi(strings.TrimSpace(getText(portEdit)))
+		port, err := strconv.Atoi(strings.TrimSpace(getText(frontendPortEdit)))
 		if err != nil {
-			port = currentConfig.Port
+			port = currentConfig.FrontendPort
 		}
 		if err := openBrowser(port); err != nil {
 			setText(statusLabel, "browser error")
@@ -389,9 +423,9 @@ func wndProc(hwnd uintptr, msgNum uint32, wParam, lParam uintptr) uintptr {
 	case 0x0111:
 		onCommand(wParam)
 	case 0x0113:
-		port, err := strconv.Atoi(strings.TrimSpace(getText(portEdit)))
+		port, err := strconv.Atoi(strings.TrimSpace(getText(backendPortEdit)))
 		if err != nil {
-			port = currentConfig.Port
+			port = currentConfig.BackendPort
 		}
 		status, latency := probe(port)
 		setText(statusLabel, fmt.Sprintf("%s • %dms", status, latency))
@@ -435,9 +469,11 @@ func main() {
 	)
 	activeWindow = hwnd
 
-	callCreateWindow(hwnd, "STATIC", "المنفذ", 0x50000000, 0, 20, 18, 100, 20, 0)
-	portEdit = callCreateWindow(hwnd, "EDIT", strconv.Itoa(currentConfig.Port), 0x50010080, 0, 20, 42, 180, 24, idPort)
-	statusLabel = callCreateWindow(hwnd, "STATIC", "down", 0x50000000, 0, 220, 42, 180, 24, idStatus)
+	callCreateWindow(hwnd, "STATIC", "بورت الباكند", 0x50000000, 0, 20, 18, 100, 20, 0)
+	callCreateWindow(hwnd, "STATIC", "بورت الواجهة", 0x50000000, 0, 210, 18, 100, 20, 0)
+	backendPortEdit = callCreateWindow(hwnd, "EDIT", strconv.Itoa(currentConfig.BackendPort), 0x50010080, 0, 20, 42, 180, 24, idBackendPort)
+	frontendPortEdit = callCreateWindow(hwnd, "EDIT", strconv.Itoa(currentConfig.FrontendPort), 0x50010080, 0, 210, 42, 180, 24, idFrontendPort)
+	statusLabel = callCreateWindow(hwnd, "STATIC", "down", 0x50000000, 0, 410, 42, 180, 24, idStatus)
 
 	callCreateWindow(hwnd, "BUTTON", "تشغيل الخدمة", 0x50010000, 0, 20, 82, 130, 32, idStart)
 	callCreateWindow(hwnd, "BUTTON", "ايقاف الخدمة", 0x50010000, 0, 160, 82, 130, 32, idStop)
