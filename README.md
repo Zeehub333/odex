@@ -12,3 +12,16 @@
 
 # علاقة CLI / OSM
 - OSM يدير الحزم والتطبيقات والتقارير والنماذج ويقرر مواقعها المعتمدة.
+
+# Git scripts
+- Windows:
+  - `_scripts\git-clone.bat [repo-url] [target-dir]`
+  - `_scripts\git-pull.bat`
+  - `_scripts\git-push.bat "commit message"`
+- Linux / macOS:
+  - `_scripts/git-clone.sh [repo-url] [target-dir]`
+  - `_scripts/git-pull.sh`
+  - `_scripts/git-push.sh "commit message"`
+
+المستودع الافتراضي:
+`https://github.com/Zeehub333/odex.git`
